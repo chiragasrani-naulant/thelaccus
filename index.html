@@ -41,6 +41,7 @@ h1 .ln{display:block}
 .pill button{flex:none;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;font-size:14.5px;padding:13px 26px;cursor:pointer;transition:transform .25s}
 .pill button:hover{transform:scale(1.04)}.pill button:active{transform:scale(.97)}
 .msg{min-height:24px;margin-top:12px;font-size:14px;font-weight:500}
+.msg.show{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
 
 /* the card */
 .stage{--w:clamp(170px,50vw,270px);position:relative;width:var(--w);aspect-ratio:.63;margin-top:clamp(44px,7vw,84px);opacity:0;animation:rise 1.2s 1.25s cubic-bezier(.2,.8,.2,1) forwards}
@@ -122,12 +123,22 @@ footer{text-align:center;padding:26px 20px calc(34px + env(safe-area-inset-botto
     for(var i=0;i<sw.length;i++)sw[i].classList.toggle("on",i<n)}
   addEventListener("scroll",lit,{passive:true});addEventListener("resize",lit);lit();
 
-  /* form */
+  /* form -> Google Sheet (Apps Script web app) */
+  var SHEET_URL="https://script.google.com/macros/s/AKfycbwh_sKTZCXxQX3vK53R3QDrboDOOAl50VhtiYER50jNZaSPT0ons6sjL5R89hgwsKCO/exec";
   var f=document.getElementById("f"),msg=document.getElementById("msg");
-  f.addEventListener("submit",function(e){e.preventDefault();var v=em.value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.textContent="Enter a valid email address.";em.focus();return}
-    try{var l=JSON.parse(localStorage.getItem("laccus_waitlist")||"[]");l.push(v);localStorage.setItem("laccus_waitlist",JSON.stringify(l))}catch(x){}
-    msg.textContent="You’re on the list. We’ll be in touch.";f.reset()});
+  function say(t){msg.textContent=t;msg.classList.remove("show");void msg.offsetWidth;msg.classList.add("show")}
+  function send(v){return fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({email:v})})}
+  function pend(){try{return JSON.parse(localStorage.getItem("laccus_pending")||"[]")}catch(x){return[]}}
+  function keep(l){try{localStorage.setItem("laccus_pending",JSON.stringify(l))}catch(x){}}
+  function flush(){var l=pend();if(!l.length)return;keep([]);l.forEach(function(v){send(v).catch(function(){keep(pend().concat(v))})})}
+  flush();addEventListener("online",flush);
+
+  f.addEventListener("submit",function(e){
+    e.preventDefault();var v=em.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say("Enter a valid email address.");em.focus();return}
+    say("Thanks! You’re on the list. We’ll be in touch.");f.reset();
+    send(v).catch(function(){keep(pend().concat(v));say("You’re offline. We saved your email and will send it when you’re back online.")});
+  });
 })();
 </script>
 </body>
