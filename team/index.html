@@ -1,0 +1,266 @@
+<!--
+LACCUS TEAM DASHBOARD  (single file, host on Vercel/Firebase Hosting)
+
+SETUP (10 min)
+1. Firebase console > new project > Build > Authentication > enable Google. Authentication > Settings > Authorized domains: add your Vercel domain.
+2. Build > Firestore Database > create. Then Rules tab > paste the RULES below, replace the founder email, Publish.
+3. Project settings > Add web app > copy the config into FIREBASE_CONFIG below. Put your own email(s) in BOOT_FOUNDERS (same as in the rules).
+4. EMAIL FROM LACCUS ID: sign in to the Laccus Google account > script.google.com > New project > paste the APPS SCRIPT below > set API_KEY (Firebase web apiKey) and FOUNDERS > Deploy > Web app > Execute as: Me, Who has access: Anyone > copy the /exec URL into MAIL_URL below. (First run asks Gmail permission.)
+5. Open the site, sign in with a founder Google account, go to Team and add teammates by Google email. Only emails in Team can get in.
+Calls use free Google STUN. For reliability on strict networks/mobile data add a TURN server in ICE below.
+
+RULES (Firestore):
+rules_version='2';
+service cloud.firestore{match /databases/{db}/documents{
+ function em(){return request.auth.token.email}
+ function boot(){return em() in ['founder@gmail.com']}
+ function team(){return request.auth!=null && request.auth.token.email_verified && (boot()||exists(/databases/$(db)/documents/team/$(em())))}
+ function founder(){return team() && (boot()||get(/databases/$(db)/documents/team/$(em())).data.role=='founder')}
+ match /team/{e}{allow read:if team(); allow create,update,delete:if founder();
+  allow update:if team()&&em()==e&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen','photo','name']);}
+ match /channels/{c}/messages/{m}{allow read:if team()&&(c=='general'||em() in c.split('__'));
+  allow create:if team()&&(c=='general'||em() in c.split('__'))&&request.resource.data.from==em();}
+ match /updates/{u}{allow read:if founder()||(team()&&resource.data.email==em()); allow create:if team()&&request.resource.data.email==em();}
+ match /mails/{m}{allow read,create:if founder();}
+ match /calls/{c}{allow read,create,update:if team(); match /signals/{s}{allow read,create,delete:if team();}}
+}}
+
+APPS SCRIPT (Code.gs):
+const API_KEY='FIREBASE_WEB_API_KEY', FOUNDERS=['founder@gmail.com'];
+function doPost(e){try{const d=JSON.parse(e.postData.contents);
+ const r=JSON.parse(UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+API_KEY,{method:'post',contentType:'application/json',payload:JSON.stringify({idToken:d.idToken}),muteHttpExceptions:true}).getContentText());
+ const u=r.users&&r.users[0]; if(!u||!u.emailVerified||FOUNDERS.indexOf(u.email.toLowerCase())<0) throw 'Not allowed';
+ GmailApp.sendEmail(d.to,d.subject,d.body,{name:'Laccus'}); return out({ok:true});}catch(err){return out({ok:false,error:String(err)})}}
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laccus Team</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f2;--panel:#fff;--panel2:#efede9;--line:rgba(10,10,10,.12);--fg:#0a0a0a;--mute:rgba(10,10,10,.55);--acc:#0a0a0a;--ok:#30d158}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Inter Tight",-apple-system,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:99px;padding:9px 18px;transition:background .25s,color .25s,transform .25s}
+button:hover{background:var(--panel2)}button:active{transform:scale(.97)}
+.pri,.acc{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:500}.pri:hover,.acc:hover{background:#2a2a2a}
+.red{background:#e5483d;color:#fff;border-color:#e5483d}.red:hover{background:#c93a30}
+input,textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:0;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--fg);box-shadow:0 0 0 4px rgba(10,10,10,.07)}textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:12.5px;color:var(--mute);margin:12px 0 5px}
+h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.05em;font-weight:700;margin:0 0 6px;line-height:1.05}.sub{color:var(--mute);margin:0 0 20px}
+.hide{display:none!important}
+#login{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+#login h1{font-size:clamp(46px,10vw,104px);letter-spacing:-.055em;line-height:1;font-weight:700;margin:0 0 14px}#login h1 i{font-weight:300;letter-spacing:-.045em}
+#login p{color:var(--mute);margin:0 0 28px}#err{color:#d6453d;margin-top:16px;min-height:22px}
+#app{height:100%;display:grid;grid-template-columns:230px 1fr}
+aside{background:rgba(247,245,242,.86);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;min-height:0}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.04em;padding:4px 10px 18px;display:flex;align-items:center;gap:8px}
+.brand i{width:18px;height:18px;border-radius:6px;background:var(--fg);position:relative;display:block}.brand i::after{content:"";position:absolute;inset:5px;border-radius:2px;background:var(--bg)}
+.nav{text-align:left;border-color:transparent;color:var(--mute);border-radius:12px}.nav:hover{background:var(--panel2);color:var(--fg)}.nav.on{background:#fff;border-color:var(--line);color:var(--fg)}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 4px;border-top:1px solid var(--line)}
+.me img,.av{width:32px;height:32px;border-radius:50%;background:var(--panel2);object-fit:cover;flex:none;display:grid;place-items:center;font-size:13px}
+.me div{min-width:0;font-size:13px}.me b,.me span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me span{color:var(--mute);font-size:12px}
+main{min-width:0;min-height:0;overflow:auto;padding:28px clamp(16px,3vw,44px)}
+.dot{width:8px;height:8px;border-radius:50%;background:#c9c7c2;display:inline-block;margin-right:7px}.dot.on{background:var(--ok)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.sp{flex:1}
+.chat{display:grid;grid-template-columns:200px 1fr;gap:14px;height:calc(100vh - 60px);height:calc(100dvh - 60px)}
+.chs{display:flex;flex-direction:column;gap:3px;overflow:auto}.chs .nav{padding:8px 12px;font-size:14px}
+.pane{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:24px}
+.ph{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:min(520px,82%);background:var(--panel2);padding:9px 14px;border-radius:18px 18px 18px 4px}.m small{display:block;color:var(--mute);font-size:11.5px}
+.m.me2{align-self:flex-end;background:var(--fg);color:var(--bg);border-radius:18px 18px 4px 18px}.m.me2 small{color:rgba(247,245,242,.6)}
+.comp{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.comp input{border-radius:99px}
+.u b{font-weight:500}.u pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;color:rgba(10,10,10,.8)}.tag{font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.modal{position:fixed;inset:0;background:rgba(247,245,242,.65);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;z-index:50;padding:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.15)}
+.pk{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer}.pk input{width:auto}
+#call{position:fixed;inset:0;background:#0a0a0a;color:#fff;z-index:60;display:flex;flex-direction:column}
+#vg{flex:1;display:grid;gap:8px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:center;min-height:0}
+.t{position:relative;background:#1a1a1a;border-radius:22px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
+.t video{width:100%;height:100%;object-fit:cover}.t span{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.55);padding:3px 11px;border-radius:99px;font-size:13px}
+.ctr{display:flex;justify-content:center;gap:12px;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.ctr button{padding:13px 24px;color:#fff;border-color:rgba(255,255,255,.25)}.ctr button:hover{background:rgba(255,255,255,.14)}.ctr .red{background:#e5483d;border-color:#e5483d}
+#ring{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.18);width:min(440px,calc(100% - 24px))}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{order:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:8px;overflow-x:auto}
+ .brand,.me{display:none}.nav{white-space:nowrap}.chat{grid-template-columns:1fr;height:calc(100dvh - 140px)}.chs{flex-direction:row;overflow-x:auto}.chs .nav{white-space:nowrap}
+ .grid2{grid-template-columns:1fr}main{padding:20px 14px}
+}
+</style>
+</head>
+<body>
+<div id="login"><div><h1>Laccus <i>team.</i></h1><p>Private workspace. Sign in with your authorised Google account.</p><button class="pri" id="gbtn" style="padding:15px 30px;font-size:16px">Continue with Google</button><div id="err"></div></div></div>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="brand"><i></i>Laccus</div>
+    <button class="nav on" data-v="chat">Chat</button>
+    <button class="nav" data-v="updates">Work updates</button>
+    <button class="nav" data-v="calls">Calls</button>
+    <button class="nav f hide" data-v="mail">Send mail</button>
+    <button class="nav f hide" data-v="team">Team</button>
+    <div class="me"><img id="mav" alt=""><div><b id="mnm"></b><span id="mrl"></span></div><button id="out" title="Sign out" style="margin-left:auto;padding:6px 9px">⎋</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="call" class="hide"><div id="vg"></div><div class="ctr"><button id="bm">Mute</button><button id="bc">Camera off</button><button class="red" id="bh">Leave</button></div></div>
+<div id="ring" class="hide"><div class="sp"><b id="rn"></b><div class="tag" id="rt"></div></div><button class="red" id="rd">Decline</button><button class="acc" id="ra">Join</button></div>
+<div id="mod"></div>
+
+<script type="module">
+/* ====== CONFIG: paste your values ====== */
+const FIREBASE_CONFIG={apiKey:"AIzaSyB5aAe-U5O2YflXh3gnNBouA90V_SfLDrc",authDomain:"laccus.firebaseapp.com",projectId:"laccus",storageBucket:"laccus.firebasestorage.app",messagingSenderId:"586914984440",appId:"1:586914984440:web:7ea67932c6528cac4ea60d"};
+const BOOT_FOUNDERS=["founder@gmail.com"];           // must match the rules
+const MAIL_URL="https://script.google.com/macros/s/AKfycby6QycfhOVtKLaTFocoU_ljwqRKuFHcsY-l7CSw2gu7axltp1ITrvtx6D8ypL5XTO31/exec";                                    // Apps Script /exec URL
+const ICE=[{urls:"stun:stun.l.google.com:19302"}];    // add a TURN server here for strict networks
+/* ======================================= */
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,collection,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let me=null,team=[],view="chat",chan="general",offs=[],tt=null,hb=null;
+const isF=()=>me&&me.role==="founder",nameOf=e=>(team.find(t=>t.email===e)||{}).name||e,dm=(a,b)=>[a,b].sort().join("__");
+const online=t=>Date.now()-(t.lastSeen||0)<120000;
+
+/* ---------- auth ---------- */
+$("#gbtn").onclick=async()=>{$("#err").textContent="";try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p)}catch(e){$("#err").textContent="Sign-in cancelled."}};
+$("#out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+  offs.forEach(f=>f());offs=[];clearInterval(hb);
+  if(!u){me=null;$("#app").classList.add("hide");$("#login").classList.remove("hide");return}
+  const email=u.email.toLowerCase();let s=null;
+  try{s=await getDoc(doc(db,"team",email));
+    if(!s.exists()&&BOOT_FOUNDERS.includes(email)){await setDoc(doc(db,"team",email),{name:u.displayName||email,photo:u.photoURL||"",role:"founder",lastSeen:Date.now()});s=await getDoc(doc(db,"team",email))}}catch(e){s=null}
+  if(!s||!s.exists()){$("#err").textContent=email+" is not on the Laccus team. Ask a founder to add you.";signOut(auth);return}
+  me={email,name:u.displayName||s.data().name,photo:u.photoURL||"",role:s.data().role};
+  $("#login").classList.add("hide");$("#app").classList.remove("hide");
+  $("#mav").src=me.photo;$("#mnm").textContent=me.name;$("#mrl").textContent=me.role;
+  document.querySelectorAll(".f").forEach(b=>b.classList.toggle("hide",!isF()));
+  const beat=()=>updateDoc(doc(db,"team",email),{lastSeen:Date.now(),photo:me.photo,name:me.name}).catch(()=>{});beat();hb=setInterval(beat,60000);
+  offs.push(onSnapshot(collection(db,"team"),sn=>{team=sn.docs.map(d=>({email:d.id,...d.data()}));if(["chat","team","calls"].includes(view)&&!document.activeElement.closest("form,.comp"))go(view,true)}));
+  offs.push(onSnapshot(query(collection(db,"calls"),where("invited","array-contains",email)),sn=>sn.docChanges().forEach(c=>{if(c.type==="added")incoming(c.doc.id,c.doc.data())})));
+  go("chat");
+});
+document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- views ---------- */
+function go(v,soft){
+  view=v;document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(!soft){tt&&tt();tt=null}
+  ({chat:vChat,updates:vUpd,calls:vCalls,mail:vMail,team:vTeam})[v](soft);
+}
+function who(t){return`<span class="dot ${online(t)?"on":""}"></span>${esc(t.name||t.email)}`}
+
+/* chat */
+function vChat(soft){
+  const others=team.filter(t=>t.email!==me.email),cid=chan==="general"?"general":dm(me.email,chan);
+  if(soft&&$("#msgs")){$(".chs").innerHTML=chList(others);bindCh();return}
+  $("#main").innerHTML=`<div class="chat"><div class="chs">${chList(others)}</div><div class="pane"><div class="ph"><b id="ct">${chan==="general"?"# general":esc(nameOf(chan))}</b><span class="sp"></span><button id="ca">Voice call</button><button id="cv" class="acc">Video call</button></div><div class="msgs" id="msgs"></div><form class="comp" id="cf"><input id="ci" placeholder="Message" autocomplete="off"><button class="pri">Send</button></form></div></div>`;
+  bindCh();
+  $("#ca").onclick=()=>chan==="general"?picker(false):startCall([chan],false);$("#cv").onclick=()=>chan==="general"?picker(true):startCall([chan],true);
+  $("#cf").onsubmit=async e=>{e.preventDefault();const t=$("#ci").value.trim();if(!t)return;$("#ci").value="";await addDoc(collection(db,"channels",cid,"messages"),{text:t,from:me.email,fromName:me.name,at:serverTimestamp()})};
+  tt=onSnapshot(query(collection(db,"channels",cid,"messages"),orderBy("at"),limit(200)),sn=>{
+    const box=$("#msgs");if(!box)return;const near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+    box.innerHTML=sn.docs.map(d=>{const m=d.data(),mine=m.from===me.email,t=m.at?m.at.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";return`<div class="m ${mine?"me2":""}"><small>${mine?"You":esc(m.fromName)} · ${t}</small>${esc(m.text)}</div>`}).join("");
+    if(near||!soft)box.scrollTop=box.scrollHeight});
+}
+const chList=o=>`<button class="nav ${chan==="general"?"on":""}" data-c="general"># general</button>`+o.map(t=>`<button class="nav ${chan===t.email?"on":""}" data-c="${esc(t.email)}">${who(t)}</button>`).join("");
+function bindCh(){document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{chan=b.dataset.c;go("chat")})}
+
+/* work updates */
+function vUpd(){
+  const q=isF()?query(collection(db,"updates"),orderBy("at","desc"),limit(150)):query(collection(db,"updates"),where("email","==",me.email));
+  $("#main").innerHTML=`<h2>Work updates</h2><p class="sub">${isF()?"Everyone’s updates, newest first.":"Post your daily update. Founders can see it."}</p><div class="grid2"><form class="card" id="uf"><b>Today’s update</b><label>Done</label><textarea id="ud" required></textarea><label>Doing next</label><textarea id="un"></textarea><label>Blockers</label><textarea id="ub"></textarea><div style="margin-top:14px"><button class="pri">Post update</button></div></form><div><div id="ufl" style="${isF()?"":"display:none"}"><select id="usel"><option value="">All members</option>${team.map(t=>`<option value="${esc(t.email)}">${esc(t.name)}</option>`).join("")}</select></div><div id="ul" style="margin-top:12px"></div></div></div>`;
+  $("#uf").onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,"updates"),{email:me.email,name:me.name,date:new Date().toLocaleDateString("en-CA"),done:$("#ud").value.trim(),next:$("#un").value.trim(),blockers:$("#ub").value.trim(),at:serverTimestamp()});e.target.reset()};
+  let rows=[];const draw=()=>{const f=$("#usel").value;$("#ul").innerHTML=rows.filter(r=>!f||r.email===f).map(r=>`<div class="card u"><div class="row"><b>${esc(r.name)}</b><span class="tag">${esc(r.date)}</span></div><pre><b>Done:</b> ${esc(r.done)}${r.next?`\n<b>Next:</b> ${esc(r.next)}`:""}${r.blockers?`\n<b>Blockers:</b> ${esc(r.blockers)}`:""}</pre></div>`).join("")||`<p class="sub">No updates yet.</p>`};
+  $("#usel").onchange=draw;
+  tt=onSnapshot(q,sn=>{rows=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||Date.now())-(a.at?.toMillis?.()||Date.now()));draw()});
+}
+
+/* calls */
+function vCalls(){
+  $("#main").innerHTML=`<h2>Calls</h2><p class="sub">Pick teammates and ring them, like a WhatsApp call.</p><div class="row" style="margin-bottom:18px"><button class="acc" id="nv">New video call</button><button id="na">New voice call</button></div>${team.filter(t=>t.email!==me.email).map(t=>`<div class="card row"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp">${who(t)}<div class="tag">${esc(t.role||"")}</div></div><button data-a="${esc(t.email)}">Voice</button><button class="acc" data-v2="${esc(t.email)}">Video</button></div>`).join("")}`;
+  $("#nv").onclick=()=>picker(true);$("#na").onclick=()=>picker(false);
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startCall([b.dataset.a],false));
+  document.querySelectorAll("[data-v2]").forEach(b=>b.onclick=()=>startCall([b.dataset.v2],true));
+}
+function picker(video){
+  $("#mod").innerHTML=`<div class="modal"><div class="box"><h2 style="font-size:20px">${video?"Video":"Voice"} call</h2><p class="sub">Choose who to call.</p>${team.filter(t=>t.email!==me.email).map(t=>`<label class="pk" style="margin:0;color:var(--fg);font-size:15px"><input type="checkbox" value="${esc(t.email)}"> ${who(t)}</label>`).join("")||'<p class="sub">No teammates yet.</p>'}<div class="row" style="margin-top:16px"><button id="x" class="sp">Cancel</button><button id="go2" class="acc sp">Call</button></div></div></div>`;
+  $("#x").onclick=()=>$("#mod").innerHTML="";
+  $("#go2").onclick=()=>{const l=[...document.querySelectorAll(".pk input:checked")].map(i=>i.value);if(l.length){$("#mod").innerHTML="";startCall(l,video)}};
+}
+
+/* mail (founders) */
+function vMail(){
+  $("#main").innerHTML=`<h2>Send mail</h2><p class="sub">Sent from the Laccus email account.</p><form class="card" id="mf" style="max-width:640px"><label>To</label><input id="mt" list="tl" type="email" multiple required placeholder="name@example.com"><datalist id="tl">${team.map(t=>`<option value="${esc(t.email)}">`).join("")}</datalist><label>Subject</label><input id="ms" required><label>Message</label><textarea id="mb" style="min-height:180px" required></textarea><div class="row" style="margin-top:14px"><button class="acc" id="msb">Send</button><span id="mst" class="tag"></span></div></form><h2 style="font-size:18px;margin-top:26px">Sent</h2><div id="ml"></div>`;
+  $("#mf").onsubmit=async e=>{e.preventDefault();const st=$("#mst"),b=$("#msb");
+    if(!MAIL_URL){st.textContent="Set MAIL_URL first.";return}
+    b.disabled=true;st.textContent="Sending…";
+    try{const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),to:$("#mt").value.trim(),subject:$("#ms").value,body:$("#mb").value})})).json();
+      if(!r.ok)throw r.error;await addDoc(collection(db,"mails"),{to:$("#mt").value.trim(),subject:$("#ms").value,body:$("#mb").value,by:me.email,at:serverTimestamp()});st.textContent="Sent.";e.target.reset()}
+    catch(x){st.textContent="Failed: "+x}b.disabled=false};
+  tt=onSnapshot(query(collection(db,"mails"),orderBy("at","desc"),limit(30)),sn=>{$("#ml").innerHTML=sn.docs.map(d=>{const m=d.data();return`<div class="card u"><b>${esc(m.subject)}</b> <span class="tag">to ${esc(m.to)} · by ${esc(nameOf(m.by))}</span><pre>${esc(m.body)}</pre></div>`}).join("")});
+}
+
+/* team (founders) */
+function vTeam(){
+  $("#main").innerHTML=`<h2>Team</h2><p class="sub">Only these Google accounts can enter.</p><form class="card row" id="tf" style="flex-wrap:wrap"><input id="te" type="email" placeholder="Google email" required style="flex:2;min-width:200px"><input id="tn" placeholder="Name" required style="flex:1;min-width:120px"><select id="tr" style="flex:1;min-width:110px"><option value="member">Member</option><option value="founder">Founder</option></select><button class="pri">Add</button></form>${team.map(t=>`<div class="card row"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp">${who(t)}<div class="tag">${esc(t.email)} · ${esc(t.role)}</div></div>${t.email===me.email?"":`<button data-r="${esc(t.email)}">Remove</button>`}</div>`).join("")}`;
+  $("#tf").onsubmit=async e=>{e.preventDefault();const em=$("#te").value.trim().toLowerCase();await setDoc(doc(db,"team",em),{name:$("#tn").value.trim(),role:$("#tr").value,photo:"",lastSeen:0});e.target.reset()};
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>confirm("Remove "+b.dataset.r+"?")&&deleteDoc(doc(db,"team",b.dataset.r)));
+}
+
+/* ---------- calls: WebRTC mesh, signalling via Firestore ---------- */
+let local=null,room=null,pcs={},seen=new Set(),cOffs=[],declined=new Set(),ringT=null,ac=null;
+const sig=(to,data)=>addDoc(collection(db,"calls",room,"signals"),{from:me.email,to,data:JSON.stringify(data)});
+async function startCall(list,video){const r=await addDoc(collection(db,"calls"),{by:me.email,byName:me.name,invited:list,video,joined:[],status:"active",createdAt:Date.now()});join(r.id,video)}
+function incoming(id,c){
+  if(c.status!=="active"||c.by===me.email||declined.has(id)||room||Date.now()-c.createdAt>45000||(c.joined||[]).includes(me.email))return;
+  $("#rn").textContent=c.byName||c.by;$("#rt").textContent="Incoming "+(c.video?"video":"voice")+" call";$("#ring").classList.remove("hide");
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();clearInterval(ringT);
+  const beep=()=>{try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=720;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}};beep();ringT=setInterval(beep,1600);
+  const stop=()=>{clearInterval(ringT);$("#ring").classList.add("hide")};
+  $("#rd").onclick=()=>{declined.add(id);stop()};$("#ra").onclick=()=>{stop();join(id,c.video)};
+  setTimeout(()=>{declined.add(id);stop()},40000);
+}
+async function join(id,video){
+  try{local=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false})}catch(e){alert("Allow microphone"+(video?" and camera":"")+" access to join.");return}
+  room=id;seen=new Set();$("#call").classList.remove("hide");$("#vg").innerHTML="";tile("me",local,"You",true);
+  $("#bc").classList.toggle("hide",!video);$("#bm").textContent="Mute";$("#bc").textContent="Camera off";
+  const ref=doc(db,"calls",id),s=await getDoc(ref),others=(s.data().joined||[]).filter(x=>x!==me.email);
+  await updateDoc(ref,{joined:arrayUnion(me.email)});others.forEach(o=>{seen.add(o);connect(o)});
+  cOffs.push(onSnapshot(query(collection(ref,"signals"),where("to","==",me.email)),sn=>sn.docChanges().forEach(c=>{if(c.type==="added"){const g=c.doc.data();deleteDoc(c.doc.ref);handle(g)}})));
+  cOffs.push(onSnapshot(ref,sn=>{const j=(sn.data()||{}).joined||[];j.forEach(x=>seen.add(x));Object.keys(pcs).forEach(k=>{if(seen.has(k)&&!j.includes(k))drop(k)})}));
+}
+function mk(peer){
+  if(pcs[peer])return pcs[peer];const pc=new RTCPeerConnection({iceServers:ICE});pcs[peer]={pc,q:[]};
+  local.getTracks().forEach(t=>pc.addTrack(t,local));
+  pc.onicecandidate=e=>e.candidate&&sig(peer,{c:e.candidate.toJSON()});
+  pc.ontrack=e=>tile(peer,e.streams[0],nameOf(peer));return pcs[peer]}
+async function connect(peer){const{pc}=mk(peer),o=await pc.createOffer();await pc.setLocalDescription(o);sig(peer,{d:{type:o.type,sdp:o.sdp}})}
+async function handle(g){if(!room)return;const d=JSON.parse(g.data),P=mk(g.from),pc=P.pc;
+  if(d.d){await pc.setRemoteDescription(d.d);P.q.splice(0).forEach(c=>pc.addIceCandidate(c));
+    if(d.d.type==="offer"){const a=await pc.createAnswer();await pc.setLocalDescription(a);sig(g.from,{d:{type:a.type,sdp:a.sdp}})}}
+  else if(d.c){pc.remoteDescription?pc.addIceCandidate(d.c):P.q.push(d.c)}}
+function tile(id,stream,label,mute){
+  let t=$("#t-"+CSS.escape(id));if(!t){t=document.createElement("div");t.className="t";t.id="t-"+id;t.innerHTML=`<video autoplay playsinline></video><span>${esc(label)}</span>`;$("#vg").appendChild(t)}
+  const v=t.querySelector("video");v.srcObject=stream;v.muted=!!mute;if(mute)v.style.transform="scaleX(-1)"}
+function drop(peer){const P=pcs[peer];if(P){P.pc.close();delete pcs[peer]}const t=document.getElementById("t-"+peer);t&&t.remove()}
+async function leave(){
+  if(!room)return;const id=room;room=null;cOffs.forEach(f=>f());cOffs=[];Object.keys(pcs).forEach(drop);
+  local&&local.getTracks().forEach(t=>t.stop());local=null;$("#call").classList.add("hide");$("#vg").innerHTML="";
+  try{const ref=doc(db,"calls",id);await updateDoc(ref,{joined:arrayRemove(me.email)});const s=await getDoc(ref);if(!(s.data().joined||[]).length)await updateDoc(ref,{status:"ended"})}catch(e){}}
+$("#bh").onclick=leave;
+$("#bm").onclick=()=>{const t=local.getAudioTracks()[0];t.enabled=!t.enabled;$("#bm").textContent=t.enabled?"Mute":"Unmute"};
+$("#bc").onclick=()=>{const t=local.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;$("#bc").textContent=t.enabled?"Camera off":"Camera on"};
+addEventListener("beforeunload",()=>{room&&leave()});
+</script>
+</body>
+</html>
