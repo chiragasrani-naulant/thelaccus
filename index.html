@@ -41,77 +41,149 @@ function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMim
 <title>Laccus Team</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f5f2;--panel:#fff;--panel2:#efede9;--line:rgba(10,10,10,.12);--fg:#0a0a0a;--mute:rgba(10,10,10,.55);--acc:#0a0a0a;--ok:#30d158}
+:root{--panel:#fff;--panel2:#f1efeb;--line:rgba(10,10,10,.1);--fg:#111;--mute:rgba(10,10,10,.5);--ok:#2fb344;--dash:rgba(10,10,10,.17)}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Inter Tight",-apple-system,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{margin:0;color:var(--fg);font:15px/1.45 "Inter Tight",-apple-system,"Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;
+ background:radial-gradient(130% 62% at -8% 108%,#3f5d2d 0 46%,transparent 47%),radial-gradient(110% 58% at 108% 112%,#587a3b 0 44%,transparent 45%),radial-gradient(90% 50% at 60% 118%,#6d9048 0 40%,transparent 41%),linear-gradient(180deg,#e9eee4 0%,#cbd8c1 60%,#a8bd96 100%)}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:99px;padding:9px 18px;transition:background .25s,color .25s,transform .25s}
-button:hover{background:var(--panel2)}button:active{transform:scale(.97)}
-.pri,.acc{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:500}.pri:hover,.acc:hover{background:#2a2a2a}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 16px;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+button:hover{background:var(--panel2)}button:active{transform:scale(.97)}button:disabled{opacity:.5}
+.pri{background:var(--fg);color:#fff;border-color:var(--fg);font-weight:500}.pri:hover{background:#2b2b2b}
 .red{background:#e5483d;color:#fff;border-color:#e5483d}.red:hover{background:#c93a30}
-input,textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:0;transition:border-color .2s,box-shadow .2s}
-input:focus,textarea:focus,select:focus{border-color:var(--fg);box-shadow:0 0 0 4px rgba(10,10,10,.07)}textarea{resize:vertical;min-height:70px}
-label{display:block;font-size:12.5px;color:var(--mute);margin:12px 0 5px}
-h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.05em;font-weight:700;margin:0 0 6px;line-height:1.05}.sub{color:var(--mute);margin:0 0 20px}
-.hide{display:none!important}
-#login{height:100%;display:grid;place-items:center;text-align:center;padding:24px}
-#login h1{font-size:clamp(46px,10vw,104px);letter-spacing:-.055em;line-height:1;font-weight:700;margin:0 0 14px}#login h1 i{font-weight:300;letter-spacing:-.045em}
-#login p{color:var(--mute);margin:0 0 28px}#err{color:#d6453d;margin-top:16px;min-height:22px}
-#app{height:100%;display:grid;grid-template-columns:230px 1fr}
-aside{background:rgba(247,245,242,.86);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;min-height:0}
-.brand{font-weight:700;font-size:19px;letter-spacing:-.04em;padding:4px 10px 18px;display:flex;align-items:center;gap:8px}
-.brand i{width:18px;height:18px;border-radius:6px;background:var(--fg);position:relative;display:block}.brand i::after{content:"";position:absolute;inset:5px;border-radius:2px;background:var(--bg)}
-.nav{text-align:left;border-color:transparent;color:var(--mute);border-radius:12px}.nav:hover{background:var(--panel2);color:var(--fg)}.nav.on{background:#fff;border-color:var(--line);color:var(--fg)}
-.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 4px;border-top:1px solid var(--line)}
-.me img,.av{width:32px;height:32px;border-radius:50%;background:var(--panel2);object-fit:cover;flex:none;display:grid;place-items:center;font-size:13px}
-.me div{min-width:0;font-size:13px}.me b,.me span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me span{color:var(--mute);font-size:12px}
-main{min-width:0;min-height:0;overflow:auto;padding:28px clamp(16px,3vw,44px)}
+input,textarea,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:0;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:#111;box-shadow:0 0 0 4px rgba(10,10,10,.07)}textarea{resize:vertical;min-height:84px}
+.hide{display:none!important}.tag{font-size:12.5px;color:var(--mute)}.sp{flex:1}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}
 .dot{width:8px;height:8px;border-radius:50%;background:#c9c7c2;display:inline-block;margin-right:7px}.dot.on{background:var(--ok)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:12px}
-.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.sp{flex:1}
-.chat{display:grid;grid-template-columns:200px 1fr;gap:14px;height:calc(100vh - 60px);height:calc(100dvh - 60px)}
-.chs{display:flex;flex-direction:column;gap:3px;overflow:auto}.chs .nav{padding:8px 12px;font-size:14px}
-.pane{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:24px}
-.ph{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
-.msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:min(520px,82%);background:var(--panel2);padding:9px 14px;border-radius:18px 18px 18px 4px}.m small{display:block;color:var(--mute);font-size:11.5px}
-.m.me2{align-self:flex-end;background:var(--fg);color:var(--bg);border-radius:18px 18px 4px 18px}.m.me2 small{color:rgba(247,245,242,.6)}
-.comp{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.comp input{border-radius:99px}
-.u b{font-weight:500}.u pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;color:rgba(10,10,10,.8)}.tag{font-size:12px;color:var(--mute)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.modal{position:fixed;inset:0;background:rgba(247,245,242,.65);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;z-index:50;padding:16px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.15)}
-.pk{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer}.pk input{width:auto}
+
+/* login */
+#login{position:fixed;inset:0;z-index:30;background:#140a08;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.lg-bg{position:absolute;inset:0;background:linear-gradient(180deg,#e0583a 0%,#f2926a 30%,#e8b8a2 50%,#4a2218 74%,#140a08 100%)}
+.lg-bg i{position:absolute;border-radius:50%;filter:blur(64px);animation:lgd 14s ease-in-out infinite alternate}
+.lg-bg i:nth-child(1){width:70vmax;height:46vmax;left:-14%;top:-8%;background:#ff5a30;opacity:.85}
+.lg-bg i:nth-child(2){width:52vmax;height:40vmax;right:-12%;top:14%;background:#ffd9bd;opacity:.8;animation-delay:-5s}
+.lg-bg i:nth-child(3){width:60vmax;height:30vmax;left:10%;top:38%;background:#b8321f;opacity:.55;animation-delay:-9s}
+@keyframes lgd{to{transform:translate3d(8vmax,5vmax,0) scale(1.15)}}
+.lg-top{position:absolute;top:calc(24px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:9px;color:#fff;font-weight:700;font-size:19px;letter-spacing:-.04em}
+.lg-top i{width:20px;height:20px;border-radius:6px;background:#fff;position:relative;display:block}.lg-top i::after{content:"";position:absolute;inset:6px;border-radius:2px;background:#c8452b}
+.sheet{position:relative;width:min(460px,100%);background:#141414;color:#fff;border-radius:38px 38px 0 0;padding:14px 24px calc(30px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -20px 80px rgba(0,0,0,.3);animation:sh 1.1s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sh{from{transform:translateY(100%)}to{transform:none}}
+@media(min-width:600px){.sheet{border-radius:38px;margin-bottom:clamp(24px,9vh,90px);padding-bottom:30px}}
+.grab{width:38px;height:4px;border-radius:4px;background:#3a3a3a;margin:0 auto 26px}
+.lgi{width:48px;height:48px;border-radius:15px;background:#1c1c1c;border:1px solid #2c2c2c;display:grid;place-items:center;margin:0 auto 18px}
+.lgi i{width:20px;height:20px;border-radius:6px;background:#fff;position:relative;display:block}.lgi i::after{content:"";position:absolute;inset:6px;border-radius:2px;background:#1c1c1c}
+.sheet h1{font-size:25px;font-weight:600;letter-spacing:-.035em;margin:0 0 8px;line-height:1.15}
+.sheet h1 em{font-style:italic;font-weight:300;background:linear-gradient(90deg,#fff,#ffb999);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.05em}
+.sheet p{color:#8d8d8d;margin:0 auto 24px;max-width:32ch;font-size:15px}
+.gbtn{width:100%;height:58px;border-radius:99px;border:0;background:#f7f5f2;color:#111;font-weight:600;font-size:16.5px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s}
+.gbtn:hover{background:#fff;transform:scale(1.02)}.gbtn:active{transform:scale(.98)}.gbtn svg{width:20px;height:20px}
+.lg-note{margin-top:18px;font-size:13.5px;color:#9a9a9a}
+#err{color:#ff8f7e;margin-top:14px;min-height:20px;font-size:14px;line-height:1.35}
+
+/* window */
+#app{height:calc(100dvh - 48px);max-width:1320px;margin:24px auto;display:grid;grid-template-columns:268px 1fr;border-radius:22px;overflow:hidden;background:rgba(238,235,226,.58);backdrop-filter:blur(30px) saturate(140%);-webkit-backdrop-filter:blur(30px) saturate(140%);border:1px solid rgba(255,255,255,.7);box-shadow:0 40px 100px rgba(25,45,15,.35)}
+aside{padding:16px 12px 12px;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto}
+.wd{display:flex;gap:8px;padding:2px 8px 16px}.wd i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.wd i:nth-child(2){background:#febc2e}.wd i:nth-child(3){background:#28c840}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.04em;padding:2px 10px 16px;display:flex;align-items:center;gap:9px}
+.brand i{width:26px;height:26px;border-radius:8px;background:#1b1b1b;position:relative;display:block}.brand i::after{content:"";position:absolute;inset:8px;border-radius:3px;background:#f7f5f2}
+.nav{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;box-shadow:none;color:rgba(10,10,10,.62);border-radius:12px;padding:10px 12px;font-weight:500}
+.nav svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{background:rgba(255,255,255,.4)}.nav.on{background:rgba(10,10,10,.07);color:var(--fg)}
+.bdg{margin-left:auto;font-size:12px;min-width:26px;text-align:center;padding:2px 8px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--fg)}
+.sep{height:1px;background:var(--line);margin:10px 8px}
+.onl{margin-left:auto;font-size:11.5px;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:6px;color:var(--fg)}.onl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 2px}
+.me img,.av{width:34px;height:34px;border-radius:50%;background:#e4e1da;object-fit:cover;flex:none;display:grid;place-items:center;font-size:14px;font-weight:500}
+.me div{min-width:0;font-size:13px}.me b,.me span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me span{color:var(--mute);font-size:12px}
+.me button{margin-left:auto;padding:6px 10px}
+main{background:#fff;margin:8px 8px 8px 0;border-radius:16px;border:1px solid var(--line);min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.hd{display:flex;align-items:center;gap:14px;padding:clamp(18px,2.6vw,30px) clamp(18px,3vw,40px) 6px}
+.hd .av{width:46px;height:46px;border-radius:12px;font-size:19px}
+.hd h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.04em;font-weight:700;margin:0;line-height:1.1}.sub{color:var(--mute);margin:2px 0 0;font-size:14px}
+.tabs{display:flex;gap:6px;padding:14px clamp(18px,3vw,40px) 0;overflow-x:auto}
+.tb{border:0;background:none;box-shadow:none;color:var(--mute);font-weight:500;padding:8px 14px;border-radius:10px;white-space:nowrap}.tb:hover{background:var(--panel2)}.tb.on{background:#efede9;color:var(--fg)}
+.bd{flex:1;min-height:0;overflow:auto;padding:12px clamp(18px,3vw,40px) 28px}
+.st{font-weight:600;margin:22px 0 4px}
+.fr{display:grid;grid-template-columns:minmax(120px,1fr) 1.7fr;gap:16px;padding:20px 0;border-top:1px dashed var(--dash);align-items:start}
+.fr b{font-weight:600;font-size:14px}.fr .tag{margin-top:2px;max-width:30ch}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px dashed var(--dash)}.item:first-child{border-top:0}
+.u b{font-weight:600}.u pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;color:rgba(10,10,10,.8)}
+
+/* chat */
+.bd.cb{display:grid;grid-template-columns:210px 1fr;gap:14px;overflow:hidden;padding-top:14px}
+.chs{display:flex;flex-direction:column;gap:2px;overflow:auto}.chs .nav{padding:9px 12px;font-size:14px}
+.pane{display:flex;flex-direction:column;min-height:0;background:#fbfaf8;border:1px solid var(--line);border-radius:16px}
+.ph{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:min(520px,84%);background:#fff;border:1px solid var(--line);padding:8px 13px;border-radius:16px 16px 16px 4px}.m small{display:block;color:var(--mute);font-size:11.5px}
+.m.me2{align-self:flex-end;background:#111;color:#fff;border-color:#111;border-radius:16px 16px 4px 16px}.m.me2 small{color:rgba(255,255,255,.55)}
+.comp{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.comp input{border-radius:99px}.comp button{border-radius:99px}
+
+/* modal, ring, call */
+.modal{position:fixed;inset:0;background:rgba(240,243,236,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;z-index:50;padding:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+.box h2{font-size:22px;letter-spacing:-.03em;margin:0 0 4px}
+.pk{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer}.pk input{width:auto;box-shadow:none}
 #call{position:fixed;inset:0;background:#0a0a0a;color:#fff;z-index:60;display:flex;flex-direction:column}
 #vg{flex:1;display:grid;gap:8px;padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:center;min-height:0}
-.t{position:relative;background:#1a1a1a;border-radius:22px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
+.t{position:relative;background:#1a1a1a;border-radius:20px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
 .t video{width:100%;height:100%;object-fit:cover}.t span{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.55);padding:3px 11px;border-radius:99px;font-size:13px}
-.ctr{display:flex;justify-content:center;gap:12px;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.ctr button{padding:13px 24px;color:#fff;border-color:rgba(255,255,255,.25)}.ctr button:hover{background:rgba(255,255,255,.14)}.ctr .red{background:#e5483d;border-color:#e5483d}
-#ring{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.18);width:min(440px,calc(100% - 24px))}
-@media(max-width:760px){
- #app{grid-template-columns:1fr;grid-template-rows:1fr auto}aside{order:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:8px;overflow-x:auto}
- .brand,.me{display:none}.nav{white-space:nowrap}.chat{grid-template-columns:1fr;height:calc(100dvh - 140px)}.chs{flex-direction:row;overflow-x:auto}.chs .nav{white-space:nowrap}
- .grid2{grid-template-columns:1fr}main{padding:20px 14px}
+.ctr{display:flex;justify-content:center;gap:12px;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}.ctr button{border-radius:99px;padding:13px 24px;color:#fff;background:transparent;border-color:rgba(255,255,255,.25)}.ctr button:hover{background:rgba(255,255,255,.14)}.ctr .red{background:#e5483d;border-color:#e5483d}
+#ring{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:70;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.2);width:min(440px,calc(100% - 24px))}
+
+/* tablet: icon rail */
+@media(max-width:1024px){
+ #app{margin:12px;height:calc(100dvh - 24px);grid-template-columns:76px 1fr}
+ .lb,.bdg,.brand span,.me div,.onl,.me button{display:none}.nav{justify-content:center;padding:12px}.brand{justify-content:center;padding-left:0;padding-right:0}.me{justify-content:center}
+ .bd.cb{grid-template-columns:170px 1fr}
+}
+/* phone: full screen, bottom tab bar */
+@media(max-width:700px){
+ body{background:radial-gradient(130% 40% at -8% 108%,#3f5d2d 0 46%,transparent 47%),linear-gradient(180deg,#e9eee4,#b9cba8)}
+ #app{margin:0;height:100dvh;border-radius:0;border:0;grid-template-columns:1fr;grid-template-rows:1fr auto;background:#fff;padding-top:env(safe-area-inset-top)}
+ main{margin:0;border:0;border-radius:0;box-shadow:none}
+ aside{order:2;flex-direction:row;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(250,249,246,.94);overflow:visible}
+ .wd,.brand,.me,.sep{display:none}.nav{flex:1;flex-direction:column;gap:3px;padding:8px 2px;font-size:11px;justify-content:center}.nav .lb{display:block}.nav svg{width:22px;height:22px}.nav .bdg{display:none}
+ .fr{grid-template-columns:1fr;gap:8px;padding:16px 0}
+ .bd.cb{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px}.chs{flex-direction:row;overflow-x:auto;gap:6px}.chs .nav{flex:none;flex-direction:row;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13.5px}.chs .nav.on{background:#111;color:#fff}
+ .hd{padding:16px 16px 4px}.hd .av{width:40px;height:40px}.bd{padding:10px 16px 24px}.tabs{padding:10px 16px 0}
+ .ph .tg{display:none}
 }
 </style>
 </head>
 <body>
-<div id="login"><div><h1>Laccus <i>team.</i></h1><p>Private workspace. Sign in with your authorised Google account.</p><button class="pri" id="gbtn" style="padding:15px 30px;font-size:16px">Continue with Google</button><div id="err"></div></div></div>
+<div id="login">
+  <div class="lg-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="lg-top"><i></i>Laccus</div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="lgi"><i></i></div>
+    <h1>Welcome to <em>Laccus</em></h1>
+    <p>Private workspace for the team. Sign in with your authorised Google account.</p>
+    <button class="gbtn" id="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <div class="lg-note">Only team members can enter.</div>
+    <div id="err" role="alert"></div>
+  </div>
+</div>
 
 <div id="app" class="hide">
   <aside>
-    <div class="brand"><i></i>Laccus</div>
-    <button class="nav on" data-v="chat">Chat</button>
-    <button class="nav" data-v="updates">Work updates</button>
-    <button class="nav" data-v="calls">Calls</button>
-    <button class="nav f hide" data-v="mail">Send mail</button>
-    <button class="nav f hide" data-v="team">Team</button>
-    <div class="me"><img id="mav" alt=""><div><b id="mnm"></b><span id="mrl"></span></div><button id="out" title="Sign out" style="margin-left:auto;padding:6px 9px">⎋</button></div>
+    <div class="wd"><i></i><i></i><i></i></div>
+    <div class="brand"><i></i><span>Laccus</span></div>
+    <button class="nav on" data-v="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lb">Chat</span></button>
+    <button class="nav" data-v="updates"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span class="lb">Work updates</span></button>
+    <button class="nav" data-v="calls"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg><span class="lb">Calls</span></button>
+    <div class="sep f hide"></div>
+    <button class="nav f hide" data-v="mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span class="lb">Send mail</span></button>
+    <button class="nav f hide" data-v="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 010 6.5M18 14c2 .8 3 2.8 3 5"/></svg><span class="lb">Team</span><span class="bdg" id="bt">0</span></button>
+    <div class="sep"></div>
+    <div class="nav" style="cursor:default"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lb">Status</span><span class="onl">Online</span></div>
+    <div class="me"><img id="mav" alt=""><div><b id="mnm"></b><span id="mrl"></span></div><button id="out" title="Sign out">⎋</button></div>
   </aside>
   <main id="main"></main>
 </div>
 <div id="call" class="hide"><div id="vg"></div><div class="ctr"><button id="bm">Mute</button><button id="bc">Camera off</button><button class="red" id="bh">Leave</button></div></div>
-<div id="ring" class="hide"><div class="sp"><b id="rn"></b><div class="tag" id="rt"></div></div><button class="red" id="rd">Decline</button><button class="acc" id="ra">Join</button></div>
+<div id="ring" class="hide"><div class="sp"><b id="rn"></b><div class="tag" id="rt"></div></div><button class="red" id="rd">Decline</button><button class="pri" id="ra">Join</button></div>
 <div id="mod"></div>
 
 <script type="module">
@@ -131,7 +203,7 @@ const isF=()=>me&&me.role==="founder",nameOf=e=>(team.find(t=>t.email===e)||{}).
 const online=t=>Date.now()-(t.lastSeen||0)<120000;
 
 /* ---------- auth ---------- */
-$("#gbtn").onclick=async()=>{$("#err").textContent="";try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p)}catch(e){const m={"auth/unauthorized-domain":"This domain is not authorised. Add it in Firebase > Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"Google sign-in is off. Enable it in Firebase > Authentication > Sign-in method.","auth/popup-blocked":"The popup was blocked. Allow popups for this site and try again.","auth/popup-closed-by-user":"The sign-in window was closed.","auth/cancelled-popup-request":"The sign-in window was closed."};$("#err").textContent=(m[e.code]||"Sign-in failed")+" ("+(e.code||e.message)+")"}};
+$("#gbtn").onclick=async()=>{$("#err").textContent="";$("#gbtn").disabled=true;try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p)}catch(e){const m={"auth/unauthorized-domain":"This domain is not authorised. Add it in Firebase > Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"Google sign-in is off. Enable it in Firebase > Authentication > Sign-in method.","auth/popup-blocked":"The popup was blocked. Allow popups for this site and try again.","auth/popup-closed-by-user":"The sign-in window was closed.","auth/cancelled-popup-request":"The sign-in window was closed."};$("#err").textContent=(m[e.code]||"Sign-in failed")+" ("+(e.code||e.message)+")"}$("#gbtn").disabled=false};
 $("#out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   offs.forEach(f=>f());offs=[];clearInterval(hb);
@@ -145,25 +217,41 @@ onAuthStateChanged(auth,async u=>{
   $("#mav").src=me.photo;$("#mnm").textContent=me.name;$("#mrl").textContent=me.role;
   document.querySelectorAll(".f").forEach(b=>b.classList.toggle("hide",!isF()));
   const beat=()=>updateDoc(doc(db,"team",email),{lastSeen:Date.now(),photo:me.photo,name:me.name}).catch(()=>{});beat();hb=setInterval(beat,60000);
-  offs.push(onSnapshot(collection(db,"team"),sn=>{team=sn.docs.map(d=>({email:d.id,...d.data()}));if(["chat","team","calls"].includes(view)&&!document.activeElement.closest("form,.comp"))go(view,true)}));
+  offs.push(onSnapshot(collection(db,"team"),sn=>{team=sn.docs.map(d=>({email:d.id,...d.data()}));$("#bt").textContent=team.length;if(["chat","team","calls"].includes(view)&&!document.activeElement.closest("form,.comp"))go(view,true)}));
   offs.push(onSnapshot(query(collection(db,"calls"),where("invited","array-contains",email)),sn=>sn.docChanges().forEach(c=>{if(c.type==="added")incoming(c.doc.id,c.doc.data())})));
   go("chat");
 });
 document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 /* ---------- views ---------- */
+const TB={};
+const curTab=(v,l)=>TB[v]=l.some(x=>x[0]===TB[v])?TB[v]:l[0][0];
+const hdr=(t,s)=>`<div class="hd"><div class="av">${esc(t[0])}</div><div><h2>${esc(t)}</h2><p class="sub">${esc(s)}</p></div></div>`;
+function page(v,t,s,tl,body,cls){
+  $("#main").innerHTML=hdr(t,s)+(tl?`<div class="tabs">${tl.map(([k,n])=>`<button class="tb ${k===TB[v]?"on":""}" data-t="${k}">${n}</button>`).join("")}</div>`:"")+`<div class="bd ${cls||""}">${body}</div>`;
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TB[v]=b.dataset.t;go(v)});
+}
+const fr=(l,h,f)=>`<div class="fr"><div><b>${l}</b>${h?`<div class="tag">${h}</div>`:""}</div><div>${f}</div></div>`;
 function go(v,soft){
   view=v;document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(!soft){tt&&tt();tt=null}
   ({chat:vChat,updates:vUpd,calls:vCalls,mail:vMail,team:vTeam})[v](soft);
 }
-function who(t){return`<span class="dot ${online(t)?"on":""}"></span>${esc(t.name||t.email)}`}
+const who=t=>`<span class="dot ${online(t)?"on":""}"></span>${esc(t.name||t.email)}`;
+async function mailOut(to,subject,body){
+  if(!MAIL_URL)throw"MAIL_URL is empty";
+  const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),to,subject,body})})).json();
+  if(!r.ok)throw r.error;
+  await addDoc(collection(db,"mails"),{to,subject,body,by:me.email,at:serverTimestamp()});
+}
 
 /* chat */
+const chList=o=>`<button class="nav ${chan==="general"?"on":""}" data-c="general"><span class="lb"># general</span></button>`+o.map(t=>`<button class="nav ${chan===t.email?"on":""}" data-c="${esc(t.email)}"><span class="lb" style="display:block">${who(t)}</span></button>`).join("");
+function bindCh(){document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{chan=b.dataset.c;go("chat")})}
 function vChat(soft){
   const others=team.filter(t=>t.email!==me.email),cid=chan==="general"?"general":dm(me.email,chan);
   if(soft&&$("#msgs")){$(".chs").innerHTML=chList(others);bindCh();return}
-  $("#main").innerHTML=`<div class="chat"><div class="chs">${chList(others)}</div><div class="pane"><div class="ph"><b id="ct">${chan==="general"?"# general":esc(nameOf(chan))}</b><span class="sp"></span><button id="ca">Voice call</button><button id="cv" class="acc">Video call</button></div><div class="msgs" id="msgs"></div><form class="comp" id="cf"><input id="ci" placeholder="Message" autocomplete="off"><button class="pri">Send</button></form></div></div>`;
+  page("chat","Chat",chan==="general"?"Everyone on the team":"Direct message",null,`<div class="chs">${chList(others)}</div><div class="pane"><div class="ph"><b>${chan==="general"?"# general":esc(nameOf(chan))}</b><span class="sp"></span><button id="ca" class="tg">Voice call</button><button id="cv" class="pri">Video call</button></div><div class="msgs" id="msgs"></div><form class="comp" id="cf"><input id="ci" placeholder="Message" autocomplete="off"><button class="pri">Send</button></form></div>`,"cb");
   bindCh();
   $("#ca").onclick=()=>chan==="general"?picker(false):startCall([chan],false);$("#cv").onclick=()=>chan==="general"?picker(true):startCall([chan],true);
   $("#cf").onsubmit=async e=>{e.preventDefault();const t=$("#ci").value.trim();if(!t)return;$("#ci").value="";await addDoc(collection(db,"channels",cid,"messages"),{text:t,from:me.email,fromName:me.name,at:serverTimestamp()})};
@@ -172,49 +260,63 @@ function vChat(soft){
     box.innerHTML=sn.docs.map(d=>{const m=d.data(),mine=m.from===me.email,t=m.at?m.at.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";return`<div class="m ${mine?"me2":""}"><small>${mine?"You":esc(m.fromName)} · ${t}</small>${esc(m.text)}</div>`}).join("");
     if(near||!soft)box.scrollTop=box.scrollHeight});
 }
-const chList=o=>`<button class="nav ${chan==="general"?"on":""}" data-c="general"># general</button>`+o.map(t=>`<button class="nav ${chan===t.email?"on":""}" data-c="${esc(t.email)}">${who(t)}</button>`).join("");
-function bindCh(){document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{chan=b.dataset.c;go("chat")})}
 
 /* work updates */
 function vUpd(){
-  const q=isF()?query(collection(db,"updates"),orderBy("at","desc"),limit(150)):query(collection(db,"updates"),where("email","==",me.email));
-  $("#main").innerHTML=`<h2>Work updates</h2><p class="sub">${isF()?"Everyone’s updates, newest first.":"Post your daily update. Founders can see it."}</p><div class="grid2"><form class="card" id="uf"><b>Today’s update</b><label>Done</label><textarea id="ud" required></textarea><label>Doing next</label><textarea id="un"></textarea><label>Blockers</label><textarea id="ub"></textarea><div style="margin-top:14px"><button class="pri">Post update</button></div></form><div><div id="ufl" style="${isF()?"":"display:none"}"><select id="usel"><option value="">All members</option>${team.map(t=>`<option value="${esc(t.email)}">${esc(t.name)}</option>`).join("")}</select></div><div id="ul" style="margin-top:12px"></div></div></div>`;
-  $("#uf").onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,"updates"),{email:me.email,name:me.name,date:new Date().toLocaleDateString("en-CA"),done:$("#ud").value.trim(),next:$("#un").value.trim(),blockers:$("#ub").value.trim(),at:serverTimestamp()});e.target.reset()};
-  let rows=[];const draw=()=>{const f=$("#usel").value;$("#ul").innerHTML=rows.filter(r=>!f||r.email===f).map(r=>`<div class="card u"><div class="row"><b>${esc(r.name)}</b><span class="tag">${esc(r.date)}</span></div><pre><b>Done:</b> ${esc(r.done)}${r.next?`\n<b>Next:</b> ${esc(r.next)}`:""}${r.blockers?`\n<b>Blockers:</b> ${esc(r.blockers)}`:""}</pre></div>`).join("")||`<p class="sub">No updates yet.</p>`};
-  $("#usel").onchange=draw;
-  tt=onSnapshot(q,sn=>{rows=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||Date.now())-(a.at?.toMillis?.()||Date.now()));draw()});
+  const tl=[["post","Post update"],["feed",isF()?"Team updates":"My updates"]],c=curTab("upd",tl);
+  if(c==="post"){
+    page("upd","Work updates","Share what you did today.",tl,`<form id="uf">${fr("Done","What you finished",'<textarea id="ud" required></textarea>')}${fr("Doing next","Plans for tomorrow",'<textarea id="un"></textarea>')}${fr("Blockers","Anything slowing you down",'<textarea id="ub"></textarea>')}<div class="fr"><span></span><div class="row"><button class="pri">Post update</button><span class="tag" id="us"></span></div></div></form>`);
+    $("#uf").onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,"updates"),{email:me.email,name:me.name,date:new Date().toLocaleDateString("en-CA"),done:$("#ud").value.trim(),next:$("#un").value.trim(),blockers:$("#ub").value.trim(),at:serverTimestamp()});e.target.reset();$("#us").textContent="Posted. Founders can see it."};
+  }else{
+    page("upd","Work updates",isF()?"Everyone’s updates, newest first.":"Your past updates.",tl,`${isF()?`<select id="usel" style="max-width:280px;margin:8px 0 6px"><option value="">All members</option>${team.map(t=>`<option value="${esc(t.email)}">${esc(t.name)}</option>`).join("")}</select>`:""}<div id="ul"></div>`);
+    const q=isF()?query(collection(db,"updates"),orderBy("at","desc"),limit(150)):query(collection(db,"updates"),where("email","==",me.email));
+    let rows=[];const draw=()=>{const f=$("#usel")?$("#usel").value:"";$("#ul").innerHTML=rows.filter(r=>!f||r.email===f).map(r=>`<div class="card u"><div class="row"><b>${esc(r.name)}</b><span class="tag">${esc(r.date)}</span></div><pre><b>Done:</b> ${esc(r.done)}${r.next?`\n<b>Next:</b> ${esc(r.next)}`:""}${r.blockers?`\n<b>Blockers:</b> ${esc(r.blockers)}`:""}</pre></div>`).join("")||'<p class="sub">No updates yet.</p>'};
+    if($("#usel"))$("#usel").onchange=draw;
+    tt=onSnapshot(q,sn=>{rows=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||Date.now())-(a.at?.toMillis?.()||Date.now()));draw()});
+  }
 }
 
 /* calls */
 function vCalls(){
-  $("#main").innerHTML=`<h2>Calls</h2><p class="sub">Pick teammates and ring them, like a WhatsApp call.</p><div class="row" style="margin-bottom:18px"><button class="acc" id="nv">New video call</button><button id="na">New voice call</button></div>${team.filter(t=>t.email!==me.email).map(t=>`<div class="card row"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp">${who(t)}<div class="tag">${esc(t.role||"")}</div></div><button data-a="${esc(t.email)}">Voice</button><button class="acc" data-v2="${esc(t.email)}">Video</button></div>`).join("")}`;
+  page("calls","Calls","Pick teammates and ring them, like a WhatsApp call.",null,`<div class="row" style="margin:8px 0 14px;flex-wrap:wrap"><button class="pri" id="nv">New video call</button><button id="na">New voice call</button></div>${team.filter(t=>t.email!==me.email).map(t=>`<div class="item"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp"><b>${who(t)}</b><div class="tag">${esc(t.role||"")}</div></div><button data-a="${esc(t.email)}">Voice</button><button class="pri" data-v2="${esc(t.email)}">Video</button></div>`).join("")}`);
   $("#nv").onclick=()=>picker(true);$("#na").onclick=()=>picker(false);
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startCall([b.dataset.a],false));
   document.querySelectorAll("[data-v2]").forEach(b=>b.onclick=()=>startCall([b.dataset.v2],true));
 }
 function picker(video){
-  $("#mod").innerHTML=`<div class="modal"><div class="box"><h2 style="font-size:20px">${video?"Video":"Voice"} call</h2><p class="sub">Choose who to call.</p>${team.filter(t=>t.email!==me.email).map(t=>`<label class="pk" style="margin:0;color:var(--fg);font-size:15px"><input type="checkbox" value="${esc(t.email)}"> ${who(t)}</label>`).join("")||'<p class="sub">No teammates yet.</p>'}<div class="row" style="margin-top:16px"><button id="x" class="sp">Cancel</button><button id="go2" class="acc sp">Call</button></div></div></div>`;
+  $("#mod").innerHTML=`<div class="modal"><div class="box"><h2>${video?"Video":"Voice"} call</h2><p class="sub" style="margin-bottom:10px">Choose who to call.</p>${team.filter(t=>t.email!==me.email).map(t=>`<label class="pk"><input type="checkbox" value="${esc(t.email)}"> ${who(t)}</label>`).join("")||'<p class="sub">No teammates yet.</p>'}<div class="row" style="margin-top:16px"><button id="x" class="sp">Cancel</button><button id="go2" class="pri sp">Call</button></div></div></div>`;
   $("#x").onclick=()=>$("#mod").innerHTML="";
   $("#go2").onclick=()=>{const l=[...document.querySelectorAll(".pk input:checked")].map(i=>i.value);if(l.length){$("#mod").innerHTML="";startCall(l,video)}};
 }
 
 /* mail (founders) */
 function vMail(){
-  $("#main").innerHTML=`<h2>Send mail</h2><p class="sub">Sent from the Laccus email account.</p><form class="card" id="mf" style="max-width:640px"><label>To</label><input id="mt" list="tl" type="email" multiple required placeholder="name@example.com"><datalist id="tl">${team.map(t=>`<option value="${esc(t.email)}">`).join("")}</datalist><label>Subject</label><input id="ms" required><label>Message</label><textarea id="mb" style="min-height:180px" required></textarea><div class="row" style="margin-top:14px"><button class="acc" id="msb">Send</button><span id="mst" class="tag"></span></div></form><h2 style="font-size:18px;margin-top:26px">Sent</h2><div id="ml"></div>`;
-  $("#mf").onsubmit=async e=>{e.preventDefault();const st=$("#mst"),b=$("#msb");
-    if(!MAIL_URL){st.textContent="Set MAIL_URL first.";return}
-    b.disabled=true;st.textContent="Sending…";
-    try{const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({idToken:await auth.currentUser.getIdToken(),to:$("#mt").value.trim(),subject:$("#ms").value,body:$("#mb").value})})).json();
-      if(!r.ok)throw r.error;await addDoc(collection(db,"mails"),{to:$("#mt").value.trim(),subject:$("#ms").value,body:$("#mb").value,by:me.email,at:serverTimestamp()});st.textContent="Sent.";e.target.reset()}
-    catch(x){st.textContent="Failed: "+x}b.disabled=false};
-  tt=onSnapshot(query(collection(db,"mails"),orderBy("at","desc"),limit(30)),sn=>{$("#ml").innerHTML=sn.docs.map(d=>{const m=d.data();return`<div class="card u"><b>${esc(m.subject)}</b> <span class="tag">to ${esc(m.to)} · by ${esc(nameOf(m.by))}</span><pre>${esc(m.body)}</pre></div>`}).join("")});
+  const tl=[["compose","Compose"],["sent","Sent"]],c=curTab("mail",tl);
+  if(c==="compose"){
+    page("mail","Send mail","Goes out from the Laccus email account.",tl,`<form id="mf">${fr("To","One or more addresses",`<input id="mt" list="tl" type="email" multiple required placeholder="name@example.com"><datalist id="tl">${team.map(t=>`<option value="${esc(t.email)}">`).join("")}</datalist>`)}${fr("Subject","",'<input id="ms" required>')}${fr("Message","",'<textarea id="mb" style="min-height:200px" required></textarea>')}<div class="fr"><span></span><div class="row"><button class="pri" id="msb">Send</button><span id="mst" class="tag"></span></div></div></form>`);
+    $("#mf").onsubmit=async e=>{e.preventDefault();const st=$("#mst"),b=$("#msb");b.disabled=true;st.textContent="Sending…";
+      try{await mailOut($("#mt").value.trim(),$("#ms").value,$("#mb").value);st.textContent="Sent.";e.target.reset()}catch(x){st.textContent="Failed: "+x}b.disabled=false};
+  }else{
+    page("mail","Send mail","Recent mail sent from this dashboard.",tl,'<div id="ml"></div>');
+    tt=onSnapshot(query(collection(db,"mails"),orderBy("at","desc"),limit(30)),sn=>{$("#ml").innerHTML=sn.docs.map(d=>{const m=d.data();return`<div class="card u"><b>${esc(m.subject)}</b> <span class="tag">to ${esc(m.to)} · by ${esc(nameOf(m.by))}</span><pre>${esc(m.body)}</pre></div>`}).join("")||'<p class="sub">Nothing sent yet.</p>'});
+  }
 }
 
 /* team (founders) */
 function vTeam(){
-  $("#main").innerHTML=`<h2>Team</h2><p class="sub">Only these Google accounts can enter.</p><form class="card row" id="tf" style="flex-wrap:wrap"><input id="te" type="email" placeholder="Google email" required style="flex:2;min-width:200px"><input id="tn" placeholder="Name" required style="flex:1;min-width:120px"><select id="tr" style="flex:1;min-width:110px"><option value="member">Member</option><option value="founder">Founder</option></select><button class="pri">Add</button></form>${team.map(t=>`<div class="card row"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp">${who(t)}<div class="tag">${esc(t.email)} · ${esc(t.role)}</div></div>${t.email===me.email?"":`<button data-r="${esc(t.email)}">Remove</button>`}</div>`).join("")}`;
-  $("#tf").onsubmit=async e=>{e.preventDefault();const em=$("#te").value.trim().toLowerCase();await setDoc(doc(db,"team",em),{name:$("#tn").value.trim(),role:$("#tr").value,photo:"",lastSeen:0});e.target.reset()};
-  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>confirm("Remove "+b.dataset.r+"?")&&deleteDoc(doc(db,"team",b.dataset.r)));
+  const tl=[["members","Members"],["invite","Invite"]],c=curTab("team",tl);
+  if(c==="members"){
+    page("team","Team","Only these Google accounts can enter.",tl,team.map(t=>`<div class="item"><div class="av">${esc((t.name||"?")[0])}</div><div class="sp"><b>${who(t)}</b><div class="tag">${esc(t.email)} · ${esc(t.role)}</div></div>${t.email===me.email?"":`<button data-r="${esc(t.email)}">Remove</button>`}</div>`).join(""));
+    document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>confirm("Remove "+b.dataset.r+"?")&&deleteDoc(doc(db,"team",b.dataset.r)));
+  }else{
+    page("team","Invite","Add a teammate. They get an email from Laccus.",tl,`<form id="tf">${fr("Google email","They must sign in with this account",'<input id="te" type="email" required placeholder="name@gmail.com">')}${fr("Name","",'<input id="tn" required>')}${fr("Role","Founders can see all updates and send mail",'<select id="tr"><option value="member">Member</option><option value="founder">Founder</option></select>')}<div class="fr"><span></span><div class="row" style="flex-wrap:wrap"><button class="pri" id="tb2">Add and send invite</button><span class="tag" id="ts"></span></div></div></form>`);
+    $("#tf").onsubmit=async e=>{e.preventDefault();const em=$("#te").value.trim().toLowerCase(),nm=$("#tn").value.trim(),role=$("#tr").value,st=$("#ts"),b=$("#tb2");
+      b.disabled=true;st.textContent="Adding…";
+      try{await setDoc(doc(db,"team",em),{name:nm,role,photo:"",lastSeen:0,invitedBy:me.email,invitedAt:Date.now()})}catch(x){st.textContent="Could not add: "+(x.code||x);b.disabled=false;return}
+      try{await mailOut(em,`${me.name} invited you to join Laccus`,`Hi ${nm},\n\n${me.name} has invited you to join the Laccus team workspace as ${role==="founder"?"a founder":"a team member"}.\n\nOpen it here and sign in with this Google account (${em}):\n${location.origin+location.pathname}\n\nSee you inside,\nLaccus`);st.textContent="Added. Invite sent to "+em+"."}
+      catch(x){st.textContent="Added, but the invite mail failed: "+x}
+      e.target.reset();b.disabled=false};
+  }
 }
 
 /* ---------- calls: WebRTC mesh, signalling via Firestore ---------- */
