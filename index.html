@@ -16,12 +16,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 a{color:inherit;text-decoration:none}button,input{font:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
 
-nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(18px,3.4vw,44px);background:rgba(247,245,242,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:10;display:grid;grid-template-columns:1fr auto;align-items:center;padding:14px clamp(18px,3.4vw,44px);background:rgba(247,245,242,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .logo{font-weight:700;font-size:19px;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
 .logo i{width:18px;height:18px;border-radius:6px;background:var(--ink);position:relative;display:block}
 .logo i::after{content:"";position:absolute;inset:5px;border-radius:2px;background:var(--bg)}
-.links{display:flex;gap:clamp(18px,3vw,38px);font-size:13.5px;color:var(--soft)}
-.links a{transition:color .2s}.links a:hover{color:var(--ink)}
 .early{justify-self:end;font-size:13.5px;padding:10px 20px;border-radius:99px;border:1px solid var(--line);transition:background .25s,color .25s}
 .early:hover{background:var(--ink);color:var(--bg)}
 
@@ -70,7 +68,7 @@ section.block{max-width:1180px;margin:0 auto;padding:clamp(60px,10vw,130px) clam
 .g p{margin:0;color:var(--soft);font-size:15.5px;line-height:1.45;max-width:28ch}
 footer{text-align:center;padding:26px 20px calc(34px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
 
-@media(max-width:760px){nav{grid-template-columns:1fr auto}.links{display:none}.grid{grid-template-columns:1fr}.g{min-height:180px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.g{min-height:180px}}
 @media(max-width:440px){.pill{flex-direction:column;border-radius:26px;padding:8px}.pill input{padding:12px 14px;text-align:center;width:100%}.pill svg{display:none}.pill button{width:100%}}
 @media(min-width:761px) and (max-width:1024px){.hero{min-height:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.w,.sub,.pill,.stage{opacity:1;filter:none;transform:none}}
@@ -79,14 +77,13 @@ footer{text-align:center;padding:26px 20px calc(34px + env(safe-area-inset-botto
 <body>
 <nav>
   <a class="logo" href="#top" aria-label="Laccus home"><i></i>Laccus</a>
-  <div class="links"><a href="#about">About</a><a href="#platform">Platform</a></div>
   <a class="early" href="#top" id="early">Get early access</a>
 </nav>
 
 <header class="hero" id="top">
-  <h1 aria-label="A platform for everyone.">
+  <h1 aria-label="A platform for learners, creators, founders and builders.">
     <span class="ln"><span class="w" style="--i:0">A</span> <span class="w" style="--i:1">platform</span></span>
-    <span class="ln"><span class="w" style="--i:2">for</span> <span class="w it" style="--i:3"><span class="rot" id="rot" aria-hidden="true"><span>everyone.</span></span></span></span>
+    <span class="ln"><span class="w" style="--i:2">for</span> <span class="w it" style="--i:3"><span class="rot" id="rot" aria-hidden="true"><span>learners.</span></span></span></span>
   </h1>
   <p class="sub">One place to learn, connect and build, open to everyone.</p>
   <form class="pill" id="f" novalidate>
@@ -121,10 +118,10 @@ footer{text-align:center;padding:26px 20px calc(34px + env(safe-area-inset-botto
   var em=document.getElementById("em");
   document.getElementById("early").addEventListener("click",function(){setTimeout(function(){em.focus({preventScroll:true})},500)});
 
-  /* rotating word in the heading */
+  /* rotating word in the heading: learners, creators, founders, builders */
   var rot=document.getElementById("rot");
   if(!reduce){
-    var words=["everyone.","learners.","builders.","founders."],k=0;
+    var words=["learners.","creators.","founders.","builders."],k=0;
     setTimeout(function tick(){
       if(!document.hidden){
         k=(k+1)%words.length;
@@ -138,8 +135,8 @@ footer{text-align:center;padding:26px 20px calc(34px + env(safe-area-inset-botto
   }
 
   /* scroll-lit statement */
-  var p=document.getElementById("reveal"),words=p.textContent.trim().split(/\s+/);
-  p.innerHTML=words.map(function(w){return'<span class="sw">'+w+'</span>'}).join(" ");
+  var p=document.getElementById("reveal"),words2=p.textContent.trim().split(/\s+/);
+  p.innerHTML=words2.map(function(w){return'<span class="sw">'+w+'</span>'}).join(" ");
   var sw=p.querySelectorAll(".sw");
   function lit(){var r=p.getBoundingClientRect(),vh=innerHeight,prog=Math.max(0,Math.min(1,(vh*.85-r.top)/(r.height+vh*.3))),n=reduce?sw.length:Math.round(prog*sw.length);
     for(var i=0;i<sw.length;i++)sw[i].classList.toggle("on",i<n)}
