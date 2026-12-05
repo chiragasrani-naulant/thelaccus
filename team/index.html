@@ -53,6 +53,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stro
 .lg-note{margin-top:18px;font-size:13.5px;color:#9a9a9a}
 #err{color:#ff8f7e;margin-top:14px;min-height:20px;font-size:14px;line-height:1.35}
 
+.wrap.fx{animation:vin .32s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+button,a,[data-go],[data-chat],[data-act]{touch-action:manipulation}main,.msgs,.lst,.box{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet{max-height:96dvh;overflow:auto;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
 @media(min-width:600px){.sheet{max-height:calc(100dvh - 40px)}}
 .seg{display:flex;background:#1f1f1f;border-radius:99px;padding:4px;margin:0 0 14px}
@@ -210,6 +212,11 @@ main{min-width:0;min-height:0;overflow:auto;padding:6px clamp(16px,3vw,44px) 40p
       </form>
       <button class="lnk" id="forgot" type="button">Forgot password?</button>
     </section>
+    <section data-s="act" class="hide">
+      <h1 id="act-t"></h1><p id="act-p"></p>
+      <form id="actf" class="hide" novalidate><div class="pw"><input id="np" type="password" placeholder="New password" autocomplete="new-password"><button type="button" class="tg" id="npe">Show</button></div><button class="gbtn" id="npb">Set new password</button></form>
+      <button class="gbtn hide" id="actgo" type="button">Continue to sign in</button>
+    </section>
     <section data-s="verify" class="hide">
       <h1>Verify your <em>email</em></h1>
       <p>We sent a link to <b class="lge"></b>. Open it, then come back here. This page continues by itself.</p>
@@ -262,10 +269,14 @@ main{min-width:0;min-height:0;overflow:auto;padding:6px clamp(16px,3vw,44px) 40p
 const FIREBASE_CONFIG={apiKey:"AIzaSyB5aAe-U5O2YflXh3gnNBouA90V_SfLDrc",authDomain:"laccus.firebaseapp.com",projectId:"laccus",storageBucket:"laccus.firebasestorage.app",messagingSenderId:"586914984440",appId:"1:586914984440:web:7ea67932c6528cac4ea60d"};
 const BOOT_FOUNDERS=["asranichirag01006@gmail.com"];
 const MAIL_URL="https://script.google.com/macros/s/AKfycby6QycfhOVtKLaTFocoU_ljwqRKuFHcsY-l7CSw2gu7axltp1ITrvtx6D8ypL5XTO31/exec";
-const ICE=[{urls:"stun:stun.l.google.com:19302"}];   // add a TURN server here for strict networks
+const VAPID_KEY="";   // Firebase console > Project settings > Cloud Messaging > Web Push certificates > Generate key pair (paste the public key here)
+// Relay servers so calls connect across cities and strict networks. This public relay is shared and free; for steady quality
+// make your own free account at metered.ca and replace the 3 values (urls, username, credential) with yours.
+const ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},
+ {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp","turns:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}];
 /* ==================== */
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,updateProfile}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,updateProfile,verifyPasswordResetCode,confirmPasswordReset,applyActionCode}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,collection,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
 let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
@@ -314,13 +325,13 @@ $("#af").onsubmit=async e=>{e.preventDefault();const em=$("#ae").value.trim(),pw
   if(!em||!pw){msg("Enter your email and password.");return}
   if(mode==="up"&&!nm){msg("Enter your name.");return}
   b.disabled=true;
-  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});await sendEmailVerification(c.user)}else await signInWithEmailAndPassword(auth,em,pw)}
+  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});await sendVerify(c.user)}else await signInWithEmailAndPassword(auth,em,pw)}
   catch(x){msg(aerr(x))}b.disabled=false};
 $("#forgot").onclick=async()=>{const em=$("#ae").value.trim();if(!em){msg("Enter your email above, then tap Forgot password.");$("#ae").focus();return}
-  try{await sendPasswordResetEmail(auth,em);msg("If an account exists for "+em+", a reset link is on its way. Check spam too.",true)}catch(x){msg(aerr(x))}};
+  try{await sendReset(em);msg("If an account exists for "+em+", a reset link is on its way. Check spam too.",true)}catch(x){msg(aerr(x))}};
 document.querySelectorAll(".lgo").forEach(b=>b.onclick=()=>signOut(auth));
 $("#vchk").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await u.reload();if(u.emailVerified){await u.getIdToken(true);boot(u)}else msg("Not verified yet. Open the link in the email first.")}catch(x){msg(aerr(x))}};
-$("#vres").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u);msg("Verification email sent again. Check spam too.",true)}catch(x){msg(aerr(x))}};
+$("#vres").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await sendVerify(u);msg("Verification email sent again. Check spam too.",true)}catch(x){msg(aerr(x))}};
 $("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=emailOf(u),b=$("#rq");
   if(!email){msg("This account has no email address. Use another account.");return}
   b.disabled=true;msg("");
@@ -328,7 +339,10 @@ $("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=ema
   catch(e){msg(e.code==="permission-denied"?"Not allowed. Publish the latest Firestore rules and try again.":"Could not send the request ("+(e.code||e)+")")}
   b.disabled=false};
 async function api(b){const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({...b,idToken:await auth.currentUser.getIdToken()})})).json();if(!r.ok)throw r.error;return r}
-async function mailOut(to,subject,body){await api({action:"mail",to,subject,body});await addDoc(collection(db,"mails"),{to,subject,body,by:me.email,at:serverTimestamp()})}
+async function apiPublic(b){const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify(b)})).json();if(!r.ok)throw r.error;return r}
+async function sendVerify(u){try{await api({action:"verify"})}catch(e){await sendEmailVerification(u)}}
+async function sendReset(em){try{await apiPublic({action:"reset",email:em})}catch(e){await sendPasswordResetEmail(auth,em)}}
+async function mailOut(to,subject,body,cta){await api({action:"mail",to,subject,body,cta});await addDoc(collection(db,"mails"),{to,subject,body,by:me.email,at:serverTimestamp()})}
 function cleanup(){offs.forEach(f=>f());offs=[];clearInterval(hb);tt&&tt();tt=null}
 function verifyGate(u,email){
   lgShow("verify",email);
@@ -362,6 +376,24 @@ async function verifyTeam(u,email){
   }catch(e){if(e.code==="unavailable"||e.code==="failed-precondition")return}
   cleanup();me=null;LS.s(CK,"");shellOn=false;gate(u,email)}
 
+/* ---------- email links (reset password, verify email) ---------- */
+const QS=new URLSearchParams(location.search),AM=QS.get("mode"),AC=QS.get("oobCode");
+async function actionPage(){
+  lgShow("act");const h=$("#act-t"),p=$("#act-p"),f=$("#actf"),g=$("#actgo");
+  const done=(t,m)=>{h.innerHTML=t;p.textContent=m;f.classList.add("hide");g.classList.remove("hide");history.replaceState(null,"",BASE)};
+  g.onclick=()=>location.replace(BASE);
+  try{
+    if(AM==="resetPassword"){
+      const em=await verifyPasswordResetCode(auth,AC);
+      h.innerHTML="Set a new <em>password</em>";p.innerHTML="for <b></b>";p.querySelector("b").textContent=em;f.classList.remove("hide");
+      $("#npe").onclick=()=>{const i=$("#np"),x=i.type==="password";i.type=x?"text":"password";$("#npe").textContent=x?"Hide":"Show"};
+      f.onsubmit=async e=>{e.preventDefault();const b=$("#npb");msg("");if($("#np").value.length<6){msg("Use at least 6 characters.");return}
+        b.disabled=true;try{await confirmPasswordReset(auth,AC,$("#np").value);done("Password <em>updated</em>","You can sign in with your new password now.")}catch(x){msg(aerr(x))}b.disabled=false};
+    }else if(AM==="verifyEmail"){await applyActionCode(auth,AC);done("Email <em>verified</em>","Your email is verified. You can continue now.")}
+    else throw new Error("bad")
+  }catch(e){done("Link <em>expired</em>","This link is invalid or was already used. Go back to sign in and request a new one.");g.textContent="Back to sign in"}
+}
+
 /* ---------- app shell ---------- */
 function fillMe(){$("#me").innerHTML=`${av(me)}<div><b>${esc(first(me.name))}</b><span>${esc(me.role)}</span></div>`}
 function showShell(){shellOn=true;$("#login").classList.add("hide");$("#app").classList.remove("hide");fillMe();renderNav(totalUnread(),pendReq())}
@@ -386,7 +418,7 @@ function attach(u,email,role,t){
   if(isF())offs.push(onSnapshot(collection(db,"requests"),sn=>{
     reqs=sn.docs.map(d=>({email:d.id,...d.data()}));
     sn.docChanges().forEach(c=>{if(c.type==="added"&&c.doc.data().status==="pending"&&Date.now()-(c.doc.data().at?.toMillis?.()||0)<60000){const r=c.doc.data();toast("Request to join",`${r.name} (${c.doc.id})`,()=>{TB.team="requests";go("team")});sysNote("Request to join Laccus",`${r.name} is waiting for approval`,"req")}});refresh()}));
-  navigator.serviceWorker?.register(BASE+"sw.js").then(r=>{SWR=r}).catch(()=>{});
+  navigator.serviceWorker?.register(BASE+"sw.js").then(r=>{SWR=r;setupPush()}).catch(()=>{});
   const man={name:"Laccus Team",short_name:"Laccus",start_url:SITE,scope:SITE,display:"standalone",background_color:"#f7f5f2",theme_color:"#f7f5f2",icons:[{src:ICON,sizes:"any",type:"image/svg+xml",purpose:"any"}]};
   let ml=document.querySelector('link[rel=manifest]');if(!ml){ml=document.createElement("link");ml.rel="manifest";document.head.appendChild(ml)}ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));
 }
@@ -410,15 +442,32 @@ function alertIn(it){
   if(it.type==="msg"&&view==="chat"&&it.chan===cid()&&document.hasFocus()){markRead(it.chan);return}
   if(it.type==="call")return;
   toast(it.title,it.body,()=>openItem(it));ping();
-  if(document.hidden||!document.hasFocus())sysNote(it.title,it.body,it.type+(it.chan||""));
+  if(!pushOn&&(document.hidden||!document.hasFocus()))sysNote(it.title,it.body,it.type+(it.chan||""));
 }
-function openItem(it){if(it.type==="msg"){chan=it.chan==="general"?"general":it.chan.split("__").find(x=>x!==me.email);chatOpen=true;go("chat")}else if(it.type==="update"){TB.upd="feed";go("updates")}else go("home")}
+function openItem(it){if(it.type==="msg"){chan=it.chan==="general"?"general":it.chan.split("__").find(x=>x!==me.email);chatOpen=true;go("chat")}else if(it.type==="update"){TB.updates="feed";go("updates")}else go("home")}
 function notifyUsers(list,n){
-  list.filter(x=>x&&x!==me.email).forEach(r=>{
-    addDoc(collection(db,"inbox",r,"items"),{...n,from:me.email,fromName:me.name,t:Date.now(),at:serverTimestamp()}).catch(()=>{});
-    const tm=team.find(x=>x.email===r);
-    if(tm&&Date.now()-(tm.lastSeen||0)>180000){const k="mn:"+r+n.type,l=+LS.g(k)||0;if(Date.now()-l>(n.type==="call"?30000:600000)){LS.s(k,Date.now());api({action:"notify",to:r,kind:n.type,fromName:me.name,preview:n.body}).catch(()=>{})}}
-  })}
+  const to=[...new Set(list)].filter(x=>x&&x!==me.email);if(!to.length)return;
+  to.forEach(r=>addDoc(collection(db,"inbox",r,"items"),{...n,from:me.email,fromName:me.name,t:Date.now(),at:serverTimestamp()}).catch(()=>{}));
+  api({action:"push",to,kind:n.type,title:n.title,body:n.body,tag:n.type==="msg"?"msg:"+n.chan:n.type})
+    .then(x=>to.forEach(r=>{if(!(x.sent&&x.sent[r]))mailFallback(r,n)})).catch(()=>to.forEach(r=>mailFallback(r,n)));
+}
+function mailFallback(r,n){
+  const tm=team.find(x=>x.email===r);if(tm&&Date.now()-(tm.lastSeen||0)<=180000)return;
+  const k="mn:"+r+n.type,l=+LS.g(k)||0;
+  if(Date.now()-l>(n.type==="call"?30000:600000)){LS.s(k,Date.now());api({action:"notify",to:r,kind:n.type,fromName:me.name,preview:n.body}).catch(()=>{})}}
+let pushOn=false,pushTok="";
+async function setupPush(){
+  try{
+    if(!VAPID_KEY||!("Notification"in window)||Notification.permission!=="granted"||!("serviceWorker"in navigator))return;
+    const reg=SWR||await navigator.serviceWorker.register(BASE+"sw.js");SWR=reg;await navigator.serviceWorker.ready;
+    const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");
+    if(!(await M.isSupported()))return;
+    const tok=await M.getToken(M.getMessaging(app),{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+    if(tok){pushTok=tok;await updateDoc(doc(db,"team",me.email),{tokens:arrayUnion(tok)});pushOn=true}
+  }catch(e){}}
+async function signOutNow(){
+  try{if(pushTok&&me)await Promise.race([updateDoc(doc(db,"team",me.email),{tokens:arrayRemove(pushTok)}),new Promise(r=>setTimeout(r,900))])}catch(e){}
+  pushOn=false;signOut(auth)}
 function paint(){
   const n=totalUnread(),b=bellCount(),p=pendReq();
   document.title=(n?`(${n}) `:"")+"Laccus Team";
@@ -438,10 +487,13 @@ function renderNav(n,p){
 const TB={};const curTab=(v,l)=>TB[v]=l.some(x=>x[0]===TB[v])?TB[v]:l[0][0];
 function go(v,soft){
   if(!soft){tt&&tt();tt=null}
-  const sc=soft?$("#main").scrollTop:0;view=v;paint();
+  softNow=!!soft;const sc=soft?$("#main").scrollTop:0;view=v;paint();
   ({home:vHome,chat:vChat,updates:vUpd,calls:vCalls,mail:vMail,team:vTeam})[v](soft);
   $("#main").scrollTop=sc;
 }
+let softNow=false,lastMain="";
+{const m=document.getElementById("main"),d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+ Object.defineProperty(m,"innerHTML",{get(){return d.get.call(m)},set(h){if(softNow&&h===lastMain)return;lastMain=h;d.set.call(m,h);if(!softNow){const w=m.firstElementChild;w&&w.classList.add("fx")}}})}
 let rfT=null;
 function refresh(){paint();if(rfT)return;rfT=setTimeout(()=>{rfT=null;if(!me)return;if(view==="chat")chatList();else if(["home","calls","team"].includes(view)&&!document.activeElement.closest("form,.comp,select"))go(view,true)},120)}
 const page=(h,tl,body,v)=>{$("#main").innerHTML=`<div class="wrap">${h}${tl?`<div class="pt">${tl.map(([k,n,b])=>`<button class="${k===TB[v]?"on":""}" data-t="${k}" data-v="${v}">${n}${b?`<span class="bc">${b}</span>`:""}</button>`).join("")}</div>`:""}${body}</div>`;};
@@ -454,11 +506,11 @@ document.addEventListener("click",e=>{
   if(t.dataset.go){if(t.dataset.go==="chat")chatOpen=false;go(t.dataset.go);return}
   if(t.dataset.chat){chan=t.dataset.chat;chatOpen=true;go("chat");return}
   const a=t.dataset.act;
-  if(a==="out")signOut(auth);
+  if(a==="out")signOutNow();
   else if(a==="vcall")picker(true);else if(a==="acall")picker(false);
-  else if(a==="post"){TB.upd="post";go("updates")}
+  else if(a==="post"){TB.updates="post";go("updates")}
   else if(a==="req"){TB.team="requests";go("team")}
-  else if(a==="ask")Notification.requestPermission().then(()=>refresh());
+  else if(a==="ask")Notification.requestPermission().then(()=>{setupPush();refresh()});
   else if(a==="install")deferred&&deferred.prompt();
   else if(a==="bell")bell();else if(a==="more")more();else if(a==="fab")fab();
   else if(a==="back"){chatOpen=false;go("chat")}
@@ -525,13 +577,13 @@ function vChat(soft){
 
 /* ---------- updates ---------- */
 function vUpd(){
-  const tl=[["post","Post update"],["feed",isF()?"Team updates":"My updates"]],c=curTab("upd",tl);
+  const tl=[["post","Post update"],["feed",isF()?"Team updates":"My updates"]],c=curTab("updates",tl);
   if(c==="post"){
-    page(hd("Work updates","Share what you did today. Founders can see it."),tl,`<form class="fm" id="uf">${fr("Done","What you finished",'<textarea id="ud" required></textarea>')}${fr("Doing next","Plan for tomorrow",'<textarea id="un"></textarea>')}${fr("Blockers","Anything slowing you down",'<textarea id="ub"></textarea>')}<div class="fr"><span></span><div class="row"><button class="pri">Post update</button><span class="tag" id="us"></span></div></div></form>`,"upd");
+    page(hd("Work updates","Share what you did today. Founders can see it."),tl,`<form class="fm" id="uf">${fr("Done","What you finished",'<textarea id="ud" required></textarea>')}${fr("Doing next","Plan for tomorrow",'<textarea id="un"></textarea>')}${fr("Blockers","Anything slowing you down",'<textarea id="ub"></textarea>')}<div class="fr"><span></span><div class="row"><button class="pri">Post update</button><span class="tag" id="us"></span></div></div></form>`,"updates");
     $("#uf").onsubmit=async e=>{e.preventDefault();const d=$("#ud").value.trim();await addDoc(collection(db,"updates"),{email:me.email,name:me.name,date:new Date().toLocaleDateString("en-CA"),done:d,next:$("#un").value.trim(),blockers:$("#ub").value.trim(),at:serverTimestamp()});
       notifyUsers(team.filter(t=>t.role==="founder").map(t=>t.email),{type:"update",title:`${me.name} posted an update`,body:d.slice(0,120)});e.target.reset();$("#us").textContent="Posted."};
   }else{
-    page(hd("Work updates",isF()?"Everyone’s updates, newest first.":"Your past updates."),tl,`${isF()?`<select id="usel" style="max-width:280px;margin:10px 0"><option value="">All members</option>${team.map(t=>`<option value="${esc(t.email)}">${esc(t.name)}</option>`).join("")}</select>`:""}<div id="ul"></div>`,"upd");
+    page(hd("Work updates",isF()?"Everyone’s updates, newest first.":"Your past updates."),tl,`${isF()?`<select id="usel" style="max-width:280px;margin:10px 0"><option value="">All members</option>${team.map(t=>`<option value="${esc(t.email)}">${esc(t.name)}</option>`).join("")}</select>`:""}<div id="ul"></div>`,"updates");
     const draw=()=>{const f=$("#usel")?$("#usel").value:"";$("#ul").innerHTML=upd.filter(r=>!f||r.email===f).map(r=>`<div class="cd u"><div class="row"><b class="sp">${esc(r.name)}</b><span class="tag">${esc(r.date)}</span></div><pre><b>Done:</b> ${esc(r.done)}${r.next?`\n<b>Next:</b> ${esc(r.next)}`:""}${r.blockers?`\n<b>Blockers:</b> ${esc(r.blockers)}`:""}</pre></div>`).join("")||'<div class="empty">No updates yet.</div>'};
     draw();if($("#usel"))$("#usel").onchange=draw;
   }
@@ -571,14 +623,14 @@ function vTeam(soft){
     page(hd("Requests","People who asked to join."),tl,`<div class="cd">${l.map(r=>row(av(r),esc(r.name),esc(r.email),`<button data-no="${esc(r.email)}">Decline</button><button class="pri" data-ok="${esc(r.email)}">Approve</button>`)).join("")||'<div class="empty">No pending requests.</div>'}</div>`,"team");
     document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const r=reqs.find(x=>x.email===b.dataset.ok);b.disabled=true;
       try{await setDoc(doc(db,"team",r.email),{name:r.name,role:"member",photo:r.photo||"",lastSeen:0,approvedBy:me.email,approvedAt:Date.now()});await updateDoc(doc(db,"requests",r.email),{status:"approved"});
-        mailOut(r.email,"You are approved for Laccus",`Hi ${r.name},\n\n${me.name} approved your request to join the Laccus team workspace.\n\nSign in with ${r.email} here:\n${SITE}\n\nLaccus`).catch(()=>toast("Approved","The approval email could not be sent."))}catch(e){toast("Could not approve",String(e.code||e));b.disabled=false}});
+        mailOut(r.email,"You are approved for Laccus",`Hi ${r.name},\n\n${me.name} approved your request to join the Laccus team workspace. You can sign in now with ${r.email}.`,{text:"Sign in",url:SITE}).catch(()=>toast("Approved","The approval email could not be sent."))}catch(e){toast("Could not approve",String(e.code||e));b.disabled=false}});
     document.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"requests",b.dataset.no),{status:"rejected"}));
   }else{
     page(hd("Invite","Add a teammate. They get an email from Laccus."),tl,`<form class="fm" id="tf">${fr("Google email","They sign in with this account",'<input id="te" type="email" required placeholder="name@gmail.com">')}${fr("Name","",'<input id="tn" required>')}${fr("Role","Founders see all updates and send mail",'<select id="tr"><option value="member">Member</option><option value="founder">Founder</option></select>')}<div class="fr"><span></span><div class="row" style="flex-wrap:wrap"><button class="pri" id="tb2">Add and send invite</button><span class="tag" id="ts"></span></div></div></form>`,"team");
     $("#tf").onsubmit=async e=>{e.preventDefault();const em=lc($("#te").value.trim()),nm=$("#tn").value.trim(),role=$("#tr").value,st=$("#ts"),b=$("#tb2");
       b.disabled=true;st.textContent="Adding…";
       try{await setDoc(doc(db,"team",em),{name:nm,role,photo:"",lastSeen:0,invitedBy:me.email,invitedAt:Date.now()})}catch(x){st.textContent="Could not add: "+(x.code||x);b.disabled=false;return}
-      try{await mailOut(em,`${me.name} invited you to join Laccus`,`Hi ${nm},\n\n${me.name} has invited you to join the Laccus team workspace as ${role==="founder"?"a founder":"a team member"}.\n\nSign in with ${em} here:\n${SITE}\n\nLaccus`);st.textContent="Added. Invite sent to "+em+"."}
+      try{await mailOut(em,`${me.name} invited you to join Laccus`,`Hi ${nm},\n\n${me.name} has invited you to join the Laccus team workspace as ${role==="founder"?"a founder":"a team member"}. Sign in with ${em} to get started.`,{text:"Open Laccus",url:SITE});st.textContent="Added. Invite sent to "+em+"."}
       catch(x){st.textContent="Added, but the invite email failed: "+x}
       e.target.reset();b.disabled=false};
   }
@@ -596,7 +648,7 @@ function incoming(id,c){
   const t=tmOf(c.by);$("#rav").innerHTML=t.photo?`<img class="av" style="width:48px;height:48px" src="${esc(t.photo)}" alt="">`:ini(t.name);$("#rn").textContent=c.byName||t.name;$("#rt").textContent="Incoming "+(c.video?"video":"voice")+" call";$("#ring").classList.remove("hide");
   const beep=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[0,.22].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=d?660:520;g.gain.setValueAtTime(.07,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.18);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}};
   clearInterval(ringT);beep();ringT=setInterval(beep,1800);
-  if(document.hidden)sysNote(`${c.byName||t.name} is calling`,"Incoming "+(c.video?"video":"voice")+" call","call");
+  if(document.hidden&&!pushOn)sysNote(`${c.byName||t.name} is calling`,"Incoming "+(c.video?"video":"voice")+" call","call");
   const stop=()=>{clearInterval(ringT);$("#ring").classList.add("hide")};
   $("#rd").onclick=()=>{declined.add(id);stop()};$("#ra").onclick=()=>{stop();join(id,c.video,false)};
   setTimeout(()=>{declined.add(id);stop()},40000);
@@ -617,13 +669,15 @@ async function join(id,video,caller){
   if(caller)noAns=setTimeout(()=>{if(!Object.keys(pcs).length){toast("No answer","Nobody picked up.");leave()}},45000);
 }
 function mk(peer){
-  if(pcs[peer])return pcs[peer];const pc=new RTCPeerConnection({iceServers:ICE});pcs[peer]={pc,q:[]};
+  if(pcs[peer])return pcs[peer];const pc=new RTCPeerConnection({iceServers:ICE,iceCandidatePoolSize:4}),P=pcs[peer]={pc,q:[],off:false,rt:0};
   local.getTracks().forEach(t=>pc.addTrack(t,local));
   pc.onicecandidate=e=>e.candidate&&sig(peer,{c:e.candidate.toJSON()});
   pc.ontrack=e=>{tile(peer,e.streams[0],nameOf(peer));startTimer()};
-  pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed")setStatus("Connection lost. A TURN server may be needed on this network.")};
-  return pcs[peer]}
-async function connect(peer){const{pc}=mk(peer),o=await pc.createOffer();await pc.setLocalDescription(o);sig(peer,{d:{type:o.type,sdp:o.sdp}});sig(peer,{st})}
+  pc.onconnectionstatechange=()=>{const s=pc.connectionState;
+    if(s==="connected"){P.rt=0;clearTimeout(P.t);if(callT)setStatus("")}
+    else if(s==="disconnected"||s==="failed"){setStatus("Reconnecting…");clearTimeout(P.t);P.t=setTimeout(()=>{if(pcs[peer]===P&&pc.connectionState!=="connected"){if(P.off&&++P.rt<=5)connect(peer,true);else if(!P.off&&P.rt>=5)setStatus("Connection lost")}},s==="failed"?300:4000)}};
+  return P}
+async function connect(peer,restart){const P=mk(peer),pc=P.pc;P.off=true;const o=await pc.createOffer(restart?{iceRestart:true}:undefined);await pc.setLocalDescription(o);sig(peer,{d:{type:o.type,sdp:o.sdp}});sig(peer,{st})}
 async function handle(g){
   if(!room)return;const d=JSON.parse(g.data);
   if(d.st){peerSt[g.from]=d.st;const t=document.getElementById("t-"+g.from);t&&applySt(t,d.st);return}
@@ -667,8 +721,9 @@ addEventListener("pagehide",()=>{room&&leave()});
 
 /* ---------- start ---------- */
 initIcons();
+if(AC&&(AM==="resetPassword"||AM==="verifyEmail"))actionPage();else{
 {const c0=cachedMe();if(c0&&c0.email&&c0.role){me=c0;try{team=JSON.parse(LS.g(TK)||"[]")}catch(e){team=[]}firstData=team.length>0;showShell();go("home")}}
-onAuthStateChanged(auth,u=>{U=u;boot(u)});
+onAuthStateChanged(auth,u=>{U=u;boot(u)});}
 </script>
 </body>
 </html>
