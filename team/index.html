@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#f7f5f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Laccus Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f7f5f2;--soft:#f1efeb;--line:rgba(10,10,10,.1);--ink:#0a0a0a;--mute:rgba(10,10,10,.5);--acc:#dc5240;--ok:#2fb344;--dash:rgba(10,10,10,.16)}
@@ -49,6 +52,21 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stro
 .lnk{background:none;border:0;color:#9a9a9a;margin-top:14px;font-size:14px;padding:6px}.lnk:hover{background:none;color:#fff}
 .lg-note{margin-top:18px;font-size:13.5px;color:#9a9a9a}
 #err{color:#ff8f7e;margin-top:14px;min-height:20px;font-size:14px;line-height:1.35}
+
+.sheet{max-height:96dvh;overflow:auto;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+@media(min-width:600px){.sheet{max-height:calc(100dvh - 40px)}}
+.seg{display:flex;background:#1f1f1f;border-radius:99px;padding:4px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:none;color:#8d8d8d;padding:10px;border-radius:99px;font-weight:500}.seg button:hover{background:#262626}.seg button.on{background:#2e2e2e;color:#fff}
+.or{display:flex;align-items:center;gap:12px;color:#6b6b6b;font-size:13px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:#2a2a2a}
+.sheet input{background:#1c1c1c;border:1px solid #2c2c2c;color:#fff;border-radius:16px;margin-bottom:10px;height:52px;font-size:16px}
+.sheet input::placeholder{color:#6f6f6f}.sheet input:focus{border-color:#fff;box-shadow:none}
+.pw{position:relative}.pw .tg{position:absolute;right:6px;top:6px;height:40px;border:0;background:none;color:#9a9a9a;padding:0 14px;font-size:13px}.pw .tg:hover{background:none;color:#fff}
+.sbtn{width:100%;height:54px;border-radius:99px;border:0;background:#262626;color:#fff;font-weight:600;font-size:16px}.sbtn:hover{background:#323232}
+#err.ok{color:#8fe3a1}
+#splash{position:fixed;inset:0;z-index:95;background:var(--bg);display:grid;place-items:center}
+#splash{transition:opacity .45s ease}#splash.out{opacity:0;pointer-events:none}.spi{display:flex;flex-direction:column;align-items:center;gap:14px;font-size:20px;letter-spacing:-.04em}.spi b{font-weight:700;opacity:0;animation:spt .8s .3s forwards}@keyframes spt{from{transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash .mk{width:46px;height:46px;border-radius:14px;animation:spl 1s ease-in-out infinite alternate}#splash .mk::after{inset:14px;border-radius:4px}
+@keyframes spl{to{transform:scale(1.14) rotate(8deg)}}
 
 /* shell */
 #app{height:100dvh;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top) 0 0}
@@ -172,16 +190,32 @@ main{min-width:0;min-height:0;overflow:auto;padding:6px clamp(16px,3vw,44px) 40p
 </style>
 </head>
 <body>
-<div id="login">
+<div id="splash"><div class="spi"><i class="mk"></i><b>Laccus</b></div></div>
+<div id="login" class="hide">
   <div class="lg-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="lg-top"><i class="mk"></i>Laccus</div>
   <div class="sheet">
     <div class="grab"></div><div class="lgi"><i class="mk"></i></div>
     <section data-s="in">
       <h1>Welcome to <em>Laccus</em></h1>
-      <p>Private workspace for the team. Sign in with your Google account.</p>
-      <button class="gbtn" id="gbtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
-      <div class="lg-note">New here? Sign in, then request to join the team.</div>
+      <p id="lgp">Private workspace for the team.</p>
+      <div class="seg"><button class="on" data-m="in" type="button">Sign in</button><button data-m="up" type="button">Create account</button></div>
+      <button class="gbtn" id="gbtn" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+      <div class="or">or use email</div>
+      <form id="af" novalidate>
+        <input id="an" class="hide" placeholder="Full name" autocomplete="name">
+        <input id="ae" type="email" placeholder="Email" autocomplete="email" inputmode="email">
+        <div class="pw"><input id="ap" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="tg" id="pe">Show</button></div>
+        <button class="sbtn" id="asb">Sign in</button>
+      </form>
+      <button class="lnk" id="forgot" type="button">Forgot password?</button>
+    </section>
+    <section data-s="verify" class="hide">
+      <h1>Verify your <em>email</em></h1>
+      <p>We sent a link to <b class="lge"></b>. Open it, then come back here. This page continues by itself.</p>
+      <button class="gbtn" id="vchk">I have verified</button>
+      <button class="lnk" id="vres">Resend email</button>
+      <button class="lnk lgo">Use another account</button>
     </section>
     <section data-s="req" class="hide">
       <h1>Request <em>access</em></h1>
@@ -231,9 +265,10 @@ const MAIL_URL="https://script.google.com/macros/s/AKfycby6QycfhOVtKLaTFocoU_ljw
 const ICE=[{urls:"stun:stun.l.google.com:19302"}];   // add a TURN server here for strict networks
 /* ==================== */
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,collection,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app);
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,updateProfile}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,deleteDoc,updateDoc,addDoc,collection,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app);
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const BASE=location.pathname.replace(/index\.html$/,"").replace(/\/?$/,"/"),SITE=location.origin+BASE;
@@ -260,52 +295,100 @@ const av=(t,dot)=>`<span class="aw">${t.photo?`<img class="av" src="${esc(t.phot
 const row=(a,t,s,x,at,cls)=>`<div class="rw ${cls||""}" ${at||""}>${a}<div class="sp"><b>${t}</b>${s?`<span>${s}</span>`:""}</div>${x||""}</div>`;
 
 /* ---------- auth + gate ---------- */
-const lgShow=(s,email)=>{$("#login").classList.remove("hide");$("#app").classList.add("hide");document.querySelectorAll("#login [data-s]").forEach(x=>x.classList.toggle("hide",x.dataset.s!==s));document.querySelectorAll(".lge").forEach(x=>x.textContent=email||"")};
-$("#gbtn").onclick=async()=>{$("#err").textContent="";$("#gbtn").disabled=true;try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p)}catch(e){const m={"auth/unauthorized-domain":"This domain is not authorised in Firebase > Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"Google sign-in is off in Firebase > Authentication.","auth/popup-blocked":"The popup was blocked. Allow popups and try again.","auth/popup-closed-by-user":"The sign-in window was closed.","auth/cancelled-popup-request":"The sign-in window was closed."};$("#err").textContent=(m[e.code]||"Sign-in failed")+" ("+(e.code||e.message)+")"}$("#gbtn").disabled=false};
+const emailOf=u=>lc(u.email||(u.providerData||[]).map(p=>p&&p.email).find(Boolean)||"");
+const CK="laccus:me",TK="laccus:team";
+const cachedMe=()=>{try{return JSON.parse(LS.g(CK)||"null")}catch(e){return null}};
+let shellOn=false,vpoll=null,mode="in",splashOn=true,attached=false,firstData=false;const sp0=performance.now();
+function doHide(){if(!splashOn)return;splashOn=false;const el=$("#splash");el.classList.add("out");setTimeout(()=>el.classList.add("hide"),450)}
+function trySplash(){if(!splashOn||!attached)return;const t=performance.now()-sp0;if(t>=900&&(firstData||t>2500))doHide()}
+setTimeout(trySplash,950);setTimeout(trySplash,2600);
+const msg=(t,ok)=>{const e=$("#err");e.textContent=t||"";e.classList.toggle("ok",!!ok)};
+const lgShow=(s,email)=>{shellOn=false;clearInterval(vpoll);doHide();$("#login").classList.remove("hide");$("#app").classList.add("hide");document.querySelectorAll("#login [data-s]").forEach(x=>x.classList.toggle("hide",x.dataset.s!==s));document.querySelectorAll(".lge").forEach(x=>x.textContent=email||"");msg("")};
+const AE={"auth/invalid-credential":"Wrong email or password.","auth/invalid-login-credentials":"Wrong email or password.","auth/user-not-found":"No account with this email. Create one first.","auth/wrong-password":"Wrong password.","auth/email-already-in-use":"An account with this email already exists. Sign in, or use Forgot password.","auth/weak-password":"Use at least 6 characters for the password.","auth/invalid-email":"Enter a valid email address.","auth/missing-password":"Enter your password.","auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.","auth/network-request-failed":"No internet connection.","auth/operation-not-allowed":"This sign-in method is off. Enable it in Firebase > Authentication > Sign-in method.","auth/unauthorized-domain":"This domain is not authorised in Firebase > Authentication > Settings > Authorized domains.","auth/popup-blocked":"The popup was blocked. Allow popups and try again.","auth/popup-closed-by-user":"The sign-in window was closed.","auth/cancelled-popup-request":"The sign-in window was closed.","auth/requires-recent-login":"Sign in again and retry."};
+const aerr=e=>AE[e.code]||("Something went wrong ("+(e.code||e.message)+")");
+function setMode(m){mode=m;document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));$("#an").classList.toggle("hide",m!=="up");$("#asb").textContent=m==="up"?"Create account":"Sign in";$("#ap").autocomplete=m==="up"?"new-password":"current-password";$("#forgot").classList.toggle("hide",m==="up");$("#lgp").textContent=m==="up"?"Create your account. After verifying your email you can request to join the team.":"Private workspace for the team.";msg("")}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$("#pe").onclick=()=>{const i=$("#ap"),h=i.type==="password";i.type=h?"text":"password";$("#pe").textContent=h?"Hide":"Show"};
+$("#gbtn").onclick=async()=>{msg("");$("#gbtn").disabled=true;try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await signInWithPopup(auth,p)}catch(e){msg(aerr(e))}$("#gbtn").disabled=false};
+$("#af").onsubmit=async e=>{e.preventDefault();const em=$("#ae").value.trim(),pw=$("#ap").value,nm=$("#an").value.trim(),b=$("#asb");msg("");
+  if(!em||!pw){msg("Enter your email and password.");return}
+  if(mode==="up"&&!nm){msg("Enter your name.");return}
+  b.disabled=true;
+  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});await sendEmailVerification(c.user)}else await signInWithEmailAndPassword(auth,em,pw)}
+  catch(x){msg(aerr(x))}b.disabled=false};
+$("#forgot").onclick=async()=>{const em=$("#ae").value.trim();if(!em){msg("Enter your email above, then tap Forgot password.");$("#ae").focus();return}
+  try{await sendPasswordResetEmail(auth,em);msg("If an account exists for "+em+", a reset link is on its way. Check spam too.",true)}catch(x){msg(aerr(x))}};
 document.querySelectorAll(".lgo").forEach(b=>b.onclick=()=>signOut(auth));
-$("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;$("#rq").disabled=true;$("#err").textContent="";
-  try{await setDoc(doc(db,"requests",lc(u.email)),{name:u.displayName||u.email,photo:u.photoURL||"",status:"pending",at:serverTimestamp()});api({action:"request"}).catch(()=>{});boot(u)}catch(e){$("#err").textContent="Could not send the request ("+(e.code||e)+")"}$("#rq").disabled=false};
+$("#vchk").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await u.reload();if(u.emailVerified){await u.getIdToken(true);boot(u)}else msg("Not verified yet. Open the link in the email first.")}catch(x){msg(aerr(x))}};
+$("#vres").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await sendEmailVerification(u);msg("Verification email sent again. Check spam too.",true)}catch(x){msg(aerr(x))}};
+$("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=emailOf(u),b=$("#rq");
+  if(!email){msg("This account has no email address. Use another account.");return}
+  b.disabled=true;msg("");
+  try{await setDoc(doc(db,"requests",email),{name:u.displayName||email.split("@")[0],photo:u.photoURL||"",status:"pending",at:serverTimestamp()});api({action:"request"}).catch(()=>{});boot(u)}
+  catch(e){msg(e.code==="permission-denied"?"Not allowed. Publish the latest Firestore rules and try again.":"Could not send the request ("+(e.code||e)+")")}
+  b.disabled=false};
 async function api(b){const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({...b,idToken:await auth.currentUser.getIdToken()})})).json();if(!r.ok)throw r.error;return r}
 async function mailOut(to,subject,body){await api({action:"mail",to,subject,body});await addDoc(collection(db,"mails"),{to,subject,body,by:me.email,at:serverTimestamp()})}
 function cleanup(){offs.forEach(f=>f());offs=[];clearInterval(hb);tt&&tt();tt=null}
-onAuthStateChanged(auth,u=>{U=u;boot(u)});
-async function boot(u){
-  cleanup();if(room)leave();
-  if(!u){me=null;lgShow("in");return}
-  const email=lc(u.email);let s=null;
-  try{s=await getDoc(doc(db,"team",email));
-    if(!s.exists()&&BOOT_FOUNDERS.includes(email)){await setDoc(doc(db,"team",email),{name:u.displayName||email,photo:u.photoURL||"",role:"founder",lastSeen:Date.now()});s=await getDoc(doc(db,"team",email))}}catch(e){s=null}
-  if(s&&s.exists())return enter(u,email,s.data());
+function verifyGate(u,email){
+  lgShow("verify",email);
+  vpoll=setInterval(async()=>{try{await u.reload();if(u.emailVerified){clearInterval(vpoll);await u.getIdToken(true);boot(u)}}catch(e){}},4000)}
+async function gate(u,email){
   let r=null;try{const q=await getDoc(doc(db,"requests",email));r=q.exists()?q.data():null}catch(e){}
   if(!r)return lgShow("req",email);
   if(r.status==="rejected")return lgShow("no",email);
   lgShow("pend",email);
   offs.push(onSnapshot(doc(db,"requests",email),sn=>{const d=sn.data();if(!d)lgShow("req",email);else if(d.status==="approved"){if(++apTry<3)boot(auth.currentUser);else lgShow("no",email)}else if(d.status==="rejected")lgShow("no",email)}));
 }
+async function boot(u){
+  cleanup();if(room)leave();
+  if(!u){me=null;team=[];inbox=[];upd=[];reqs=[];LS.s(CK,"");LS.s(TK,"");lgShow("in");return}
+  const email=emailOf(u);
+  if(!email){lgShow("in");msg("This account did not share an email address. Use another sign-in method.");signOut(auth);return}
+  if(!u.emailVerified)return verifyGate(u,email);
+  const c=cachedMe();
+  if(c&&c.email===email&&c.role){attach(u,email,c.role,c);verifyTeam(u,email);return}
+  if(shellOn){shellOn=false;$("#app").classList.add("hide");team=[];inbox=[];upd=[]}
+  let s=null;
+  try{s=await getDoc(doc(db,"team",email));
+    if(!s.exists()&&BOOT_FOUNDERS.includes(email)){await setDoc(doc(db,"team",email),{name:u.displayName||email,photo:u.photoURL||"",role:"founder",lastSeen:Date.now()});s=await getDoc(doc(db,"team",email))}}catch(e){s=null}
+  if(s&&s.exists())return attach(u,email,s.data().role,s.data());
+  gate(u,email);
+}
+async function verifyTeam(u,email){
+  try{let s=await getDoc(doc(db,"team",email));
+    if(!s.exists()&&BOOT_FOUNDERS.includes(email)){await setDoc(doc(db,"team",email),{name:u.displayName||email,photo:u.photoURL||"",role:"founder",lastSeen:Date.now()});s=await getDoc(doc(db,"team",email))}
+    if(s.exists()){const d=s.data();if(me&&d.role!==me.role){cleanup();attach(u,email,d.role,d)}return}
+  }catch(e){if(e.code==="unavailable"||e.code==="failed-precondition")return}
+  cleanup();me=null;LS.s(CK,"");shellOn=false;gate(u,email)}
 
-/* ---------- enter app ---------- */
-function enter(u,email,t){
-  me={email,name:u.displayName||t.name,photo:u.photoURL||t.photo||"",role:t.role};t0=Date.now();apTry=0;
-  try{lr=JSON.parse(LS.g("lr:"+email)||"{}")}catch(e){lr={}}bellSeen=+LS.g("bell:"+email)||0;
-  $("#login").classList.add("hide");$("#app").classList.remove("hide");
-  $("#me").innerHTML=`${av(me)}<div><b>${esc(first(me.name))}</b><span>${esc(me.role)}</span></div>`;
+/* ---------- app shell ---------- */
+function fillMe(){$("#me").innerHTML=`${av(me)}<div><b>${esc(first(me.name))}</b><span>${esc(me.role)}</span></div>`}
+function showShell(){shellOn=true;$("#login").classList.add("hide");$("#app").classList.remove("hide");fillMe();renderNav(totalUnread(),pendReq())}
+function initIcons(){
   $("#bellb").innerHTML=ic("bell")+'<span class="bc hide" id="bb">0</span>';$("#outb").innerHTML=ic("out");
   document.querySelector('[data-act="vcall"]').innerHTML=ic("video");$("#inst").innerHTML=ic("dl");$("#fab").innerHTML=ic("plus");
-  $("#bm").innerHTML=ic("mic");$("#bc").innerHTML=ic("video");$("#bs").innerHTML=ic("screen");$("#bh").innerHTML=ic("phone");$("#rd").innerHTML=ic("phone");$("#ra").innerHTML=ic("phone");
+  $("#bm").innerHTML=ic("mic");$("#bc").innerHTML=ic("video");$("#bs").innerHTML=ic("screen");$("#bh").innerHTML=ic("phone");$("#rd").innerHTML=ic("phone");$("#ra").innerHTML=ic("phone")}
+function attach(u,email,role,t){
+  t=t||{};const c=cachedMe()||{};
+  me={email,name:u.displayName||t.name||c.name||email.split("@")[0],photo:u.photoURL||t.photo||c.photo||"",role};
+  LS.s(CK,JSON.stringify(me));t0=Date.now();apTry=0;
+  try{lr=JSON.parse(LS.g("lr:"+email)||"{}")}catch(e){lr={}}bellSeen=+LS.g("bell:"+email)||0;
+  if(!shellOn){showShell();go("home")}else{fillMe();paint()}attached=true;trySplash();
   const beat=()=>updateDoc(doc(db,"team",email),{lastSeen:Date.now(),photo:me.photo,name:me.name}).catch(()=>{});beat();hb=setInterval(beat,60000);
-  offs.push(onSnapshot(collection(db,"team"),sn=>{team=sn.docs.map(d=>({email:d.id,...d.data()}));refresh()}));
-  offs.push(onSnapshot(query(collection(db,"calls"),where("invited","array-contains",email)),sn=>sn.docChanges().forEach(c=>{if(c.type==="added")incoming(c.doc.id,c.doc.data())})));
-  offs.push(onSnapshot(query(collection(db,"inbox",email,"items"),orderBy("at","desc"),limit(80)),sn=>{
+  offs.push(onSnapshot(collection(db,"team"),sn=>{team=sn.docs.map(d=>({email:d.id,...d.data()}));LS.s(TK,JSON.stringify(team.map(x=>({email:x.email,name:x.name,role:x.role,photo:x.photo,lastSeen:x.lastSeen}))));if(!firstData){firstData=true;trySplash()}refresh()}));
+  offs.push(onSnapshot(query(collection(db,"inbox",email,"items"),orderBy("at","desc"),limit(50)),sn=>{
     inbox=sn.docs.map(d=>({id:d.id,...d.data()}));
-    sn.docChanges().forEach(c=>{if(c.type==="added"){const it=c.doc.data();if((it.t||0)>t0)alertIn(it)}});refresh()}));
-  offs.push(onSnapshot(isF()?query(collection(db,"updates"),orderBy("at","desc"),limit(100)):query(collection(db,"updates"),where("email","==",email)),sn=>{upd=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||Date.now())-(a.at?.toMillis?.()||Date.now()));refresh()}));
+    sn.docChanges().forEach(c=>{if(c.type!=="added")return;const it=c.doc.data();
+      if(it.type==="call"){if(it.callId&&Math.abs(Date.now()-(it.at?.toMillis?.()||it.t||0))<120000)getDoc(doc(db,"calls",it.callId)).then(x=>x.exists()&&incoming(x.id,x.data())).catch(()=>{});return}
+      if((it.t||0)>t0)alertIn(it)});refresh()}));
+  offs.push(onSnapshot(isF()?query(collection(db,"updates"),orderBy("at","desc"),limit(60)):query(collection(db,"updates"),where("email","==",email)),sn=>{upd=sn.docs.map(d=>d.data()).sort((a,b)=>(b.at?.toMillis?.()||Date.now())-(a.at?.toMillis?.()||Date.now()));refresh()}));
   if(isF())offs.push(onSnapshot(collection(db,"requests"),sn=>{
     reqs=sn.docs.map(d=>({email:d.id,...d.data()}));
     sn.docChanges().forEach(c=>{if(c.type==="added"&&c.doc.data().status==="pending"&&Date.now()-(c.doc.data().at?.toMillis?.()||0)<60000){const r=c.doc.data();toast("Request to join",`${r.name} (${c.doc.id})`,()=>{TB.team="requests";go("team")});sysNote("Request to join Laccus",`${r.name} is waiting for approval`,"req")}});refresh()}));
   navigator.serviceWorker?.register(BASE+"sw.js").then(r=>{SWR=r}).catch(()=>{});
   const man={name:"Laccus Team",short_name:"Laccus",start_url:SITE,scope:SITE,display:"standalone",background_color:"#f7f5f2",theme_color:"#f7f5f2",icons:[{src:ICON,sizes:"any",type:"image/svg+xml",purpose:"any"}]};
   let ml=document.querySelector('link[rel=manifest]');if(!ml){ml=document.createElement("link");ml.rel="manifest";document.head.appendChild(ml)}ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));
-  go("home");
 }
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#inst").classList.remove("hide");refresh()});
 addEventListener("appinstalled",()=>{deferred=null;$("#inst").classList.add("hide")});
@@ -359,7 +442,8 @@ function go(v,soft){
   ({home:vHome,chat:vChat,updates:vUpd,calls:vCalls,mail:vMail,team:vTeam})[v](soft);
   $("#main").scrollTop=sc;
 }
-function refresh(){paint();if(["home","calls","team"].includes(view)&&!document.activeElement.closest("form,.comp,select"))go(view,true);else if(view==="chat")chatList()}
+let rfT=null;
+function refresh(){paint();if(rfT)return;rfT=setTimeout(()=>{rfT=null;if(!me)return;if(view==="chat")chatList();else if(["home","calls","team"].includes(view)&&!document.activeElement.closest("form,.comp,select"))go(view,true)},120)}
 const page=(h,tl,body,v)=>{$("#main").innerHTML=`<div class="wrap">${h}${tl?`<div class="pt">${tl.map(([k,n,b])=>`<button class="${k===TB[v]?"on":""}" data-t="${k}" data-v="${v}">${n}${b?`<span class="bc">${b}</span>`:""}</button>`).join("")}</div>`:""}${body}</div>`;};
 const hd=(t,s)=>`<div class="gh"><h1>${t}</h1>${s?`<p class="sub">${s}</p>`:""}</div>`;
 const fr=(l,h,f)=>`<div class="fr"><div><b>${l}</b>${h?`<div class="tag">${h}</div>`:""}</div><div>${f}</div></div>`;
@@ -433,7 +517,7 @@ function vChat(soft){
   $("#cf").onsubmit=async e=>{e.preventDefault();const x=$("#ci").value.trim();if(!x)return;$("#ci").value="";
     await addDoc(collection(db,"channels",c,"messages"),{text:x,from:me.email,fromName:me.name,at:serverTimestamp()});
     notifyUsers(chan==="general"?team.map(y=>y.email):[chan],{type:"msg",chan:c,title:chan==="general"?`${me.name} in #general`:me.name,body:x.slice(0,120)})};
-  tt=onSnapshot(query(collection(db,"channels",c,"messages"),orderBy("at"),limit(200)),sn=>{
+  tt=onSnapshot(query(collection(db,"channels",c,"messages"),orderBy("at"),limit(100)),sn=>{
     const box=$("#msgs");if(!box)return;const near=box.scrollHeight-box.scrollTop-box.clientHeight<140;
     box.innerHTML=sn.docs.map(d=>{const m=d.data(),mine=m.from===me.email;return`<div class="m ${mine?"mine":""}"><small>${mine?"You":esc(m.fromName)} · ${m.at?hm(m.at.toMillis()):""}</small>${esc(m.text)}</div>`}).join("")||'<div class="empty" style="margin:auto">No messages yet.</div>';
     if(near||!soft)box.scrollTop=box.scrollHeight;if(document.hasFocus())lr[c]=Date.now()});
@@ -506,9 +590,9 @@ const sig=(to,data)=>addDoc(collection(db,"calls",room,"signals"),{from:me.email
 async function startCall(list,video){
   if(room)return;
   const r=await addDoc(collection(db,"calls"),{by:me.email,byName:me.name,invited:list,video,joined:[],status:"active",createdAt:Date.now()});
-  notifyUsers(list,{type:"call",title:`${me.name} is calling`,body:video?"Video call":"Voice call"});join(r.id,video,true)}
+  notifyUsers(list,{type:"call",callId:r.id,title:`${me.name} is calling`,body:video?"Video call":"Voice call"});join(r.id,video,true)}
 function incoming(id,c){
-  if(c.status!=="active"||c.by===me.email||declined.has(id)||room||Date.now()-c.createdAt>45000||(c.joined||[]).includes(me.email))return;
+  if(c.status!=="active"||c.by===me.email||declined.has(id)||room||Math.abs(Date.now()-c.createdAt)>120000||(c.joined||[]).includes(me.email))return;
   const t=tmOf(c.by);$("#rav").innerHTML=t.photo?`<img class="av" style="width:48px;height:48px" src="${esc(t.photo)}" alt="">`:ini(t.name);$("#rn").textContent=c.byName||t.name;$("#rt").textContent="Incoming "+(c.video?"video":"voice")+" call";$("#ring").classList.remove("hide");
   const beep=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[0,.22].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=d?660:520;g.gain.setValueAtTime(.07,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.18);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}};
   clearInterval(ringT);beep();ringT=setInterval(beep,1800);
@@ -580,6 +664,11 @@ $("#bh").onclick=leave;$("#bs").onclick=share;
 $("#bm").onclick=()=>{const t=local.getAudioTracks()[0];t.enabled=!t.enabled;st.mic=t.enabled;$("#bm").classList.toggle("off",!t.enabled);document.getElementById("t-me")?.classList.toggle("mm",!t.enabled);bcast()};
 $("#bc").onclick=()=>{const t=local.getVideoTracks()[0];if(!t)return;t.enabled=!t.enabled;st.cam=t.enabled;$("#bc").classList.toggle("off",!t.enabled);document.getElementById("t-me")?.classList.toggle("novid",!t.enabled);bcast()};
 addEventListener("pagehide",()=>{room&&leave()});
+
+/* ---------- start ---------- */
+initIcons();
+{const c0=cachedMe();if(c0&&c0.email&&c0.role){me=c0;try{team=JSON.parse(LS.g(TK)||"[]")}catch(e){team=[]}firstData=team.length>0;showShell();go("home")}}
+onAuthStateChanged(auth,u=>{U=u;boot(u)});
 </script>
 </body>
 </html>
