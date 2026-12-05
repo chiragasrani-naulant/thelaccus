@@ -325,13 +325,13 @@ $("#af").onsubmit=async e=>{e.preventDefault();const em=$("#ae").value.trim(),pw
   if(!em||!pw){msg("Enter your email and password.");return}
   if(mode==="up"&&!nm){msg("Enter your name.");return}
   b.disabled=true;
-  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});await sendVerify(c.user)}else await signInWithEmailAndPassword(auth,em,pw)}
+  try{if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});const r=await sendVerify(c.user);if(r.startsWith("std:"))setTimeout(()=>msg("Sent with the standard template. Custom email failed: "+r.slice(4)),700)}else await signInWithEmailAndPassword(auth,em,pw)}
   catch(x){msg(aerr(x))}b.disabled=false};
 $("#forgot").onclick=async()=>{const em=$("#ae").value.trim();if(!em){msg("Enter your email above, then tap Forgot password.");$("#ae").focus();return}
-  try{await sendReset(em);msg("If an account exists for "+em+", a reset link is on its way. Check spam too.",true)}catch(x){msg(aerr(x))}};
+  try{const r=await sendReset(em);msg(r==="wait"?"A reset link was just sent. Wait 2 minutes before asking again.":r?"Reset link sent with the standard template. Custom email failed: "+r.slice(4):"If an account exists for "+em+", a reset link is on its way. Check spam too.",true)}catch(x){msg(aerr(x))}};
 document.querySelectorAll(".lgo").forEach(b=>b.onclick=()=>signOut(auth));
 $("#vchk").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await u.reload();if(u.emailVerified){await u.getIdToken(true);boot(u)}else msg("Not verified yet. Open the link in the email first.")}catch(x){msg(aerr(x))}};
-$("#vres").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{await sendVerify(u);msg("Verification email sent again. Check spam too.",true)}catch(x){msg(aerr(x))}};
+$("#vres").onclick=async()=>{const u=auth.currentUser;if(!u)return;try{const r=await sendVerify(u);msg(r==="wait"?"A link was just sent. Wait a minute before asking again.":r?"Sent with the standard template. Custom email failed: "+r.slice(4):"Verification email sent again. Check spam too.",true)}catch(x){msg(aerr(x))}};
 $("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=emailOf(u),b=$("#rq");
   if(!email){msg("This account has no email address. Use another account.");return}
   b.disabled=true;msg("");
@@ -340,8 +340,8 @@ $("#rq").onclick=async()=>{const u=auth.currentUser;if(!u)return;const email=ema
   b.disabled=false};
 async function api(b){const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify({...b,idToken:await auth.currentUser.getIdToken()})})).json();if(!r.ok)throw r.error;return r}
 async function apiPublic(b){const r=await(await fetch(MAIL_URL,{method:"POST",body:JSON.stringify(b)})).json();if(!r.ok)throw r.error;return r}
-async function sendVerify(u){try{await api({action:"verify"})}catch(e){await sendEmailVerification(u)}}
-async function sendReset(em){try{await apiPublic({action:"reset",email:em})}catch(e){await sendPasswordResetEmail(auth,em)}}
+async function sendVerify(u){try{const r=await api({action:"verify"});return r.wait?"wait":""}catch(e){await sendEmailVerification(u);return "std:"+e}}
+async function sendReset(em){try{const r=await apiPublic({action:"reset",email:em});return r.wait?"wait":""}catch(e){await sendPasswordResetEmail(auth,em);return "std:"+e}}
 async function mailOut(to,subject,body,cta){await api({action:"mail",to,subject,body,cta});await addDoc(collection(db,"mails"),{to,subject,body,by:me.email,at:serverTimestamp()})}
 function cleanup(){offs.forEach(f=>f());offs=[];clearInterval(hb);tt&&tt();tt=null}
 function verifyGate(u,email){
